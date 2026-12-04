@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Rechne Zeit in Streichhölzer und Kerzen um und stelle einen Timer in deiner Lieblingseinheit.">
+<meta name="description" content="Rechne Zeit in Kerzen, Streichhölzer und Langbrenner um.">
 <meta name="theme-color" content="#16110e">
-<title>Kerzenrechner – Die offizielle Kerzen-Zeitrechnung</title>
+<title>Kerzenrechner Pro – Die offizielle Kerzen-Zeitrechnung</title>
 <style>
-:root{color-scheme:dark;--paper:#16110e;--ink:#fff1dc;--panel:#211914;--accent:#ffc484;--line:#504031;--soft:#ccbaa5;--serif:Georgia,'Times New Roman',serif}
+:root{color-scheme:dark;--paper:#16110e;--ink:#fff1dc;--panel:#211914;--accent:#ffc484;--line:#504031;--soft:#ccbaa5;--flame-rim:#efae67;--flame-glow:inset 0 0 .65rem #ffb05933,0 0 .8rem #ff9a4a6b,0 0 1.8rem #f280392e;--serif:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 main{width:min(70rem,100% - 3rem);margin-inline:auto;padding:3rem 0 2rem}
 .hero{display:grid;grid-template-columns:1fr minmax(11rem,27%);align-items:end;gap:1rem;padding:0 2rem 1.65rem 0;border-bottom:1px solid var(--line);position:relative;isolation:isolate}
-.hero::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3rem 0 0;background:radial-gradient(ellipse at 86% 44%,#9f4e253b,transparent 56%)}
+.hero::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3rem 0 0;background:radial-gradient(ellipse at 86% 28%,#9f4e253b,transparent 56%)}
 h1,h2,h3,p{margin:0}
 h1{font:400 clamp(3rem,8vw,6.7rem)/.97 var(--serif);letter-spacing:-.08em;color:#ffe0b6}
-.hero p{margin-top:1rem;color:var(--soft);font-size:clamp(1rem,2vw,1.22rem)}
+.pro-badge,.hero-link{position:relative;display:inline-block;white-space:nowrap;border:1px solid var(--flame-rim);border-radius:.45rem;background:linear-gradient(145deg,#743c20,#3d2217);color:#fff1cf;text-shadow:0 0 .45rem #f8ae64;box-shadow:var(--flame-glow)}
+.pro-badge{vertical-align:middle;padding:.42rem .65rem .42rem 1.45rem;font:750 clamp(.75rem,1.7vw,1.05rem)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.hero-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.85rem}
+.hero-link{min-height:2.75rem;padding:.65rem .9rem .65rem 1.65rem;font-weight:750;text-decoration:none}
+.hero-link:hover{border-color:#ffe0b6;box-shadow:inset 0 0 .7rem #ffb05959,0 0 1.25rem #ff9a4a88,0 0 2.25rem #f280394d}
+.pro-badge::before,.hero-link::before,.combination-label::before{content:'';position:absolute;left:.55rem;top:50%;width:.5rem;height:.67rem;transform:translateY(-55%) rotate(9deg);transform-origin:center bottom;border-radius:90% 15% 65% 60%;background:linear-gradient(155deg,#fff1ad 20%,#ffc26c 75%,#ce612d);box-shadow:0 0 .55rem #ffc477}
+.hero-subtitle{margin-top:1rem;color:var(--soft);font-size:clamp(1rem,2vw,1.22rem)}
+.hero-intro{grid-column:1 / -1;max-width:45rem}
+.hero-intro p + p{margin-top:.55rem}
+.hero-intro p + p{color:var(--soft)}
 .scene{display:flex;align-items:end;justify-content:center;gap:9%;height:7.6rem;border-bottom:1px solid #755037;padding-inline:1rem}
 .candle{position:relative;display:block;width:var(--w);height:var(--h);border-radius:.32rem .32rem .12rem .12rem;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 30%,rgba(255,255,255,.25) 60%,transparent),var(--wax)}
 .candle::before{content:'';position:absolute;left:50%;bottom:calc(100% - 1px);width:2px;height:.48rem;background:#3e3123}
@@ -23,7 +32,9 @@ h1{font:400 clamp(3rem,8vw,6.7rem)/.97 var(--serif);letter-spacing:-.08em;color:
 @media(prefers-reduced-motion:no-preference){
   .candle::after{animation:flicker 2.9s ease-in-out infinite alternate}
   .candle:nth-child(even)::after{animation-delay:-1.3s}
+  .pro-badge::before,.hero-link::before,.combination-label::before{animation:badge-flicker 2.4s ease-in-out infinite alternate}
   @keyframes flicker{40%{transform:translateX(-45%) rotate(4deg) scaleY(.95)}75%{transform:translateX(-45%) rotate(14deg) scaleY(1.05)}}
+  @keyframes badge-flicker{40%{transform:translateY(-55%) rotate(4deg) scaleY(.91);opacity:.84}75%{transform:translateY(-55%) rotate(13deg) scaleY(1.08);opacity:1}}
 }
 .tea{--w:2rem;--h:.7rem;--wax:#b3b69e}
 .table{--w:.85rem;--h:3.8rem;--wax:#e99d73}
@@ -31,12 +42,17 @@ h1{font:400 clamp(3rem,8vw,6.7rem)/.97 var(--serif);letter-spacing:-.08em;color:
 .pillar{--w:2.08rem;--h:2.6rem;--wax:#e1c37e}
 .burn-times{padding:1.15rem 0 1.05rem;border-bottom:1px solid var(--line)}
 .burn-times h2{margin-bottom:.65rem}
-.burn-list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem .65rem;margin:0}
-.burn-list div{display:grid;align-content:space-between;gap:.12rem;padding:.45rem .6rem;border-left:1px solid var(--line)}
+.burn-groups{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1fr);gap:.65rem}
+.burn-group{min-width:0;padding:.75rem .85rem;background:var(--panel);border:1px solid var(--line);border-radius:.7rem}
+.burn-group:last-child{background:radial-gradient(ellipse at 12% 110%,#9f4e253b,transparent 65%),var(--panel)}
+.burn-group h3{margin:0 0 .45rem;font-size:1rem}
+.burn-group h3 span{display:block;color:var(--soft);font-size:.875rem;font-weight:400}
+.burn-list{display:grid;gap:0;margin:0}
+.burn-list div{display:flex;justify-content:space-between;align-items:baseline;gap:.2rem .55rem;padding:.22rem 0;border-top:1px solid var(--line)}
 .burn-list dt{font-size:.875rem;overflow-wrap:anywhere}
-.burn-list dd{margin:0;color:var(--accent);font-weight:750;white-space:nowrap}
-.burn-times .note{margin-top:.55rem}
+.burn-list dd{margin:0;color:var(--accent);font-size:.875rem;font-weight:750;white-space:nowrap}
 .calculator{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(1.5rem,4vw,3rem);padding-top:1.55rem}
+#input-title,#example-title{scroll-margin-top:1rem}
 .controls{background:var(--panel);padding:clamp(1rem,2.4vw,1.65rem);border:1px solid var(--line);border-radius:1rem}
 h2{font:400 1.85rem/1.15 var(--serif);letter-spacing:-.035em;margin-bottom:1.05rem}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.7rem,1fr);gap:.65rem}
@@ -44,96 +60,106 @@ label,legend{font-size:.875rem;font-weight:650}
 input,select{margin-top:.3rem;width:100%;height:3.1rem;border:1px solid #866c56;border-radius:.5rem;background:#18120f;color:var(--ink);font:inherit;padding:.55rem .65rem}
 input{font-size:1.25rem;font-variant-numeric:tabular-nums}
 select{appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-repeat:no-repeat}
+.entry :is(input,select):focus{border-color:var(--flame-rim);background-color:#302016;box-shadow:var(--flame-glow)}
 fieldset{padding:0;border:0;margin:1.05rem 0 0;min-width:0}
 legend{padding:0;margin-bottom:.35rem;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:.32rem}
 button{color:inherit;font:inherit;cursor:pointer}
 .chips button{border:1px solid var(--line);border-radius:.42rem;background:transparent;padding:.26rem .55rem;min-height:2.35rem;font-size:.875rem;min-width:2.15rem}
-.chips button:hover{border-color:var(--accent);background:var(--paper)}
-.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chips button:hover,.chips button:focus-visible{border-color:var(--flame-rim);background:#473023;color:#fff1cf;text-shadow:0 0 .45rem #f8ae64;box-shadow:var(--flame-glow)}
+.chips button[aria-pressed=true]{border-color:#ffe0b6;background:linear-gradient(145deg,#ffe0ad,var(--accent));color:var(--paper);font-weight:750;text-shadow:none;box-shadow:var(--flame-glow),0 0 1rem #ffad5c72}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #status{color:var(--accent);margin-top:.65rem;font-size:.875rem}
 #status:empty{display:none}
 .results-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-bottom:1.05rem}
 .results-head h2{margin-bottom:0}
 #duration{color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
+.combination{padding:1.15rem 1.25rem;margin-bottom:1.2rem;background:radial-gradient(ellipse at 14% 0%,#864623,transparent 78%),#372118;border:1px solid var(--flame-rim);border-radius:.85rem;box-shadow:var(--flame-glow)}
+.combination-label{position:relative;padding-left:1rem;color:#ffe0b6;font-size:.95rem;font-weight:750}
+.combination-label::before{left:0}
+.combination output{color:#fff1cf;font-size:clamp(2rem,4.7vw,3.8rem);line-height:1.12;margin:.38rem 0 0;text-shadow:0 0 .85rem #ffd39165}
+.combination output span{display:inline-block;max-width:100%}
+.combination-note{margin-top:.45rem;color:#ffe0b6;font-size:.85rem}
+.combination-note[hidden]{display:none}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-.short-heading{font:400 1.4rem/1.15 var(--serif);margin:1rem 0 .55rem}
+.short-heading{font:400 1.4rem/1.15 var(--serif);margin:1rem 0 .55rem;color:var(--soft)}
 .short-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .short-cards .card{min-height:6rem;padding:.65rem .7rem}
 .short-cards h3{font-size:.875rem;overflow-wrap:anywhere}
 .short-cards output{font-size:clamp(1.35rem,3vw,2.1rem)}
 .short-cards .card p{font-size:.78rem}
-.card{--tint:#291e17;display:grid;align-content:space-between;min-height:9.55rem;background:radial-gradient(ellipse at 10% 110%,#c16f2426,transparent 70%),var(--tint);border-radius:.85rem;border:1px solid var(--line);padding:.9rem 1rem}
-.card:nth-child(2){--tint:#301d17}
-.card:nth-child(3){--tint:#252119}
-.card:nth-child(4){--tint:#322517}
-.card h3{font-size:1rem;font-weight:650}
-.card p{color:var(--soft);font-size:.88rem}
-output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere;font-variant-numeric:lining-nums;margin:.3rem 0}
-.note{font-size:.85rem;color:var(--soft);margin-top:.8rem}
+.card{display:grid;align-content:space-between;min-height:7.3rem;background:#1d1814;border-radius:.85rem;border:1px solid #3e342b;padding:.75rem .9rem}
+.card h3{color:#d8cabd;font-size:1rem;font-weight:650}
+.card p{color:#ac9b8a;font-size:.88rem}
+output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere;font-variant-numeric:lining-nums;margin:.3rem 0}
 .examples{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}
 .example-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
 .example-group h3{margin-bottom:.55rem;color:var(--accent);font-size:.95rem}
-.example-list{display:grid;gap:.45rem}
+.example-list{display:grid;gap:.45rem;list-style:none;padding:0;margin:0}
 .example{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.65rem .8rem}
-.example:hover,.example[aria-pressed=true]{border-color:var(--accent);background:#35251a}
+@media(hover:hover){
+  .card:hover,.example:hover{border-color:var(--flame-rim);background:#35251a;box-shadow:var(--flame-glow)}
+  .card:hover output{color:#fff1cf;text-shadow:0 0 .45rem #f8ae64}
+}
 .example-label{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;font-weight:650}
 .example-label strong{color:#ffe0b6;font-weight:800}
 .example-time{color:var(--accent);white-space:nowrap;font-size:.88rem;font-weight:500}
 .example-detail{display:block;margin-top:.16rem;color:var(--soft);font-size:.88rem}
-#active-example{margin-top:.65rem;color:var(--accent);font-size:.9rem}
-#active-example:empty{display:none}
-.timer-link{display:inline-block;margin-top:.7rem;color:var(--accent);font-size:.875rem;text-underline-offset:.2em}
-.timer-section{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line);scroll-margin-top:1rem}
-.timer-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(1.5rem,4vw,3rem)}
-.timer-layout .entry{margin-bottom:.75rem}
-.timer-label{display:block}
-.timer-label input{font-size:1rem}
-.timer-options{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.85rem}
-.timer-sound{display:inline-flex;align-items:center;gap:.4rem}
-.timer-sound input{margin:0;width:1.05rem;height:1.05rem;accent-color:var(--accent)}
-.action{border:1px solid var(--line);border-radius:.5rem;background:var(--panel);padding:.43rem .65rem;font-size:.875rem;min-height:2.45rem}
-.action:hover{border-color:var(--accent)}
-.action-primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:750}
-.timer-list{display:grid;gap:.65rem}
-.timer-list:empty::after{content:'Hier erscheinen deine Timer.';color:var(--soft);font-size:.875rem}
-.timer-card{display:grid;gap:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:.75rem .85rem}
-.timer-card[data-state=finished]{border-color:var(--accent)}
-.timer-card h3{font-size:1rem;overflow-wrap:anywhere}
-.timer-card .note{margin-top:0}
-.timer-card .note:empty{display:none}
-.timer-clock{font:400 2.15rem/1.1 var(--serif);font-variant-numeric:tabular-nums;color:var(--accent);overflow-wrap:anywhere}
-.timer-card progress{width:100%;height:.45rem;accent-color:var(--accent)}
-.timer-actions{display:flex;flex-wrap:wrap;gap:.35rem}
-.timer-feedback{color:var(--accent);margin-top:.55rem;font-size:.875rem}
-.timer-feedback:empty{display:none}
-.timer-list-region h3{margin-bottom:.6rem;font-size:1rem}
-.timer-list-region .timer-card h3{margin-bottom:0}
-.timer-transfer{margin-top:.75rem}
-@media(max-width:700px){.timer-layout{grid-template-columns:1fr}}
-@media(max-width:700px){main{width:calc(100% - 2rem);padding-top:2rem}.hero{padding-right:0;grid-template-columns:1fr auto}.scene{width:7.5rem;height:6.25rem;gap:.5rem;padding:0 .2rem}.taper{--h:4.7rem}.table{--h:3.15rem}.pillar{--h:2.15rem;--w:1.6rem}.tea{--w:1.45rem}.calculator{grid-template-columns:1fr;padding-top:1.25rem}.card{min-height:7.6rem}}
-@media(max-width:960px){.burn-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:550px){.burn-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.site-footer{width:min(70rem,100% - 3rem);margin-inline:auto;padding:1.55rem 0 2.25rem;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;color:var(--soft)}
+.site-footer h2{color:var(--ink);font-size:1.5rem;margin-bottom:.6rem}
+.site-footer p{font-size:.875rem}
+.site-footer p + p{margin-top:.55rem}
+.site-footer a{display:inline-block;margin-top:.65rem;color:var(--accent);font-size:.875rem;text-underline-offset:.2em}
+.version-history{margin:0;font-size:.875rem}
+.version-history div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.45rem;padding:.45rem 0;border-bottom:1px solid #3e342b}
+.version-history div:first-child{padding-top:0}
+.version-history dt{color:#d8cabd;font-weight:700;font-variant-numeric:tabular-nums}
+.version-history div:first-child dt{color:var(--accent)}
+.version-history dd{margin:0}
+@media(max-width:700px){main{width:calc(100% - 2rem);padding-top:2rem}.hero{padding-right:0;grid-template-columns:1fr auto}.scene{width:7.5rem;height:6.25rem;gap:.5rem;padding:0 .2rem}.taper{--h:4.7rem}.table{--h:3.15rem}.pillar{--h:2.15rem;--w:1.6rem}.tea{--w:1.45rem}.calculator{grid-template-columns:1fr;padding-top:1.25rem}}
+@media(max-width:760px){.burn-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.burn-group:last-child{grid-column:1 / -1}.burn-group:last-child .burn-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}}
+@media(max-width:460px){.burn-groups,.burn-group:last-child .burn-list{grid-template-columns:1fr}}
 @media(max-width:550px){.example-groups{grid-template-columns:1fr;gap:1rem}}
+@media(max-width:700px){.site-footer{width:calc(100% - 2rem)}}
+@media(max-width:550px){.site-footer{grid-template-columns:1fr;gap:1.15rem}}
 @media(max-width:420px){.short-cards{grid-template-columns:1fr}.short-cards .card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0}.short-cards output{grid-column:2;grid-row:1 / 3;margin:0 0 0 .4rem}.short-cards .card p{grid-column:1}}
-@media(max-width:420px){.hero{grid-template-columns:1fr}.scene{position:absolute;right:0;bottom:.6rem;width:5.25rem;height:auto;gap:.32rem;border:0}.hero p{padding-right:5.4rem}.scene .taper{--h:1.9rem}.scene .table{--h:1.25rem}.scene .pillar{--h:.95rem;--w:1.1rem}.scene .tea{--w:.9rem;--h:.4rem}h1{font-size:clamp(2.65rem,13vw,4rem)}}
+@media(max-width:500px){.hero{grid-template-columns:1fr}.scene{position:absolute;right:0;top:3.35rem;width:5.25rem;height:auto;gap:.32rem;border:0}.hero-subtitle{padding-right:5.4rem}.scene .taper{--h:1.9rem}.scene .table{--h:1.25rem}.scene .pillar{--h:.95rem;--w:1.1rem}.scene .tea{--w:.9rem;--h:.4rem}h1{font-size:clamp(2.4rem,11.5vw,4rem)}}
 </style>
 </head>
 <body>
 <main>
 <header class="hero">
-  <div><h1>Kerzenrechner</h1><p>Die offizielle Kerzen-Zeitrechnung</p><a class="timer-link" href="#timer-title">Zum Timer</a></div>
+  <div><h1 id="page-title" tabindex="-1">Kerzenrechner <span class="pro-badge">Pro</span></h1><p class="hero-subtitle">Die offizielle Kerzen-Zeitrechnung</p></div>
   <div class="scene" aria-hidden="true"><i class="candle tea"></i><i class="candle table"></i><i class="candle taper"></i><i class="candle pillar"></i></div>
+  <div class="hero-intro">
+    <p>Stell dir vor, wie viel einfacher das Leben wäre, wenn alles in Kerzen gerechnet würde. Du bist in einer Wunderkerze da, das Meeting dauert eine halbe Opferkerze und dein Urlaub ein Grablicht XXL.</p>
+    <p><strong>Die Kerze ist die wahre Einheit der Zeit.</strong> Und wer sagt „Das dauert nur kurz“, möge bitte den Docht benennen.</p>
+    <div class="hero-links">
+      <a class="hero-link" href="#input-title">Zum Rechner</a>
+      <a class="hero-link" href="#example-title">Beispiele</a>
+    </div>
+  </div>
 </header>
 <section class="burn-times" aria-labelledby="burn-title">
   <h2 id="burn-title">Was brennt wie lange?</h2>
-  <dl class="burn-list" id="burn-times"></dl>
-  <p class="note">Richtwerte für den Rechner. Die tatsächliche Brenndauer kann abweichen.</p>
+  <div class="burn-groups">
+    <section class="burn-group" aria-labelledby="burn-short-title">
+      <h3 id="burn-short-title">Kurzbrenner <span>Kurz und schmerzlos</span></h3>
+      <dl class="burn-list" id="burn-short"></dl>
+    </section>
+    <section class="burn-group" aria-labelledby="burn-candles-title">
+      <h3 id="burn-candles-title">Klassische Kerzen <span>Brennen im Schichtdienst</span></h3>
+      <dl class="burn-list" id="burn-candles"></dl>
+    </section>
+    <section class="burn-group" aria-labelledby="burn-long-title">
+      <h3 id="burn-long-title">Langbrenner <span>Glimmen bis zur Eskalation</span></h3>
+      <dl class="burn-list" id="burn-long"></dl>
+    </section>
+  </div>
 </section>
 <div class="calculator">
   <section class="controls" aria-labelledby="input-title">
-    <h2 id="input-title">Zeit eingeben</h2>
+    <h2 id="input-title" tabindex="-1">Zeit eingeben</h2>
     <div class="entry">
       <label for="amount">Dauer<input id="amount" inputmode="decimal" value="4" autocomplete="off" aria-describedby="status"></label>
       <label for="unit">Einheit<select id="unit"><option value="seconds">Sekunden</option><option value="minutes">Minuten</option><option value="hours" selected>Stunden</option><option value="days">Tage</option></select></label>
@@ -142,51 +168,54 @@ output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08
     <div id="presets"></div>
   </section>
   <section aria-labelledby="result-title">
-    <div class="results-head"><h2 id="result-title" tabindex="-1">Zeit in Kerzen</h2><p id="duration" aria-live="polite"></p></div>
+    <div class="results-head"><h2 id="result-title">Zeit in Kerzen</h2><p id="duration" aria-live="polite"></p></div>
+    <div class="combination">
+      <p class="combination-label" id="combination-label">Die Kerzenrechnung</p>
+      <output id="combination" for="amount unit" aria-labelledby="combination-label"></output>
+      <p class="combination-note" id="combination-note" hidden>Auf halbe Streichhölzer gerundet.</p>
+    </div>
     <div class="cards" id="results"></div>
     <h3 class="short-heading">Kurze Flammen</h3>
     <div class="short-cards" id="short-results"></div>
-    <p id="active-example" aria-live="polite"></p>
-    <button class="action timer-transfer" id="timer-transfer" type="button">Diese Zeit als Timer übernehmen</button>
+    <h3 class="short-heading">Langbrenner</h3>
+    <div class="short-cards" id="long-results"></div>
   </section>
 </div>
-<section class="timer-section" aria-labelledby="timer-title">
-  <h2 id="timer-title">Timer stellen</h2>
-  <div class="timer-layout">
-    <form class="controls" id="timer-form">
-      <div class="entry">
-        <label for="timer-amount">Dauer<input id="timer-amount" inputmode="decimal" value="5" autocomplete="off" aria-describedby="timer-error"></label>
-        <label for="timer-unit">Einheit<select id="timer-unit"></select></label>
-      </div>
-      <label class="timer-label" for="timer-name">Name (optional)<input id="timer-name" placeholder="z. B. Pizza" maxlength="70"></label>
-      <fieldset>
-        <legend>Schnellwahl</legend>
-        <div class="chips" id="timer-presets"></div>
-      </fieldset>
-      <div class="timer-options">
-        <label class="timer-sound"><input id="timer-sound" type="checkbox" checked>Ton am Ende</label>
-        <button class="action action-primary" type="submit">Timer starten</button>
-      </div>
-      <p class="timer-feedback" id="timer-error" role="status"></p>
-      <p class="note">Lass den Tab für den Signalton geöffnet. Klicke nach einem Neuladen einmal auf die Seite, um den Ton zu aktivieren.</p>
-    </form>
-    <section class="timer-list-region" aria-labelledby="timer-list-title">
-      <h3 id="timer-list-title">Deine Timer</h3>
-      <div class="timer-list" id="timer-list"></div>
-      <p class="timer-feedback" id="timer-announcement" role="status"></p>
-    </section>
-  </div>
-</section>
 <section class="examples" aria-labelledby="example-title">
-  <h2 id="example-title">Beispiele zum Anklicken</h2>
+  <h2 id="example-title" tabindex="-1">Beispiele</h2>
   <div class="example-groups" id="examples"></div>
 </section>
 <noscript>Aktiviere JavaScript, um den Kerzenrechner zu verwenden.</noscript>
 </main>
+<footer class="site-footer">
+  <div>
+    <h2>Über den Kerzenrechner</h2>
+    <p>Die Umrechnung läuft auch ohne Kerzenschein. Deine Lebenszeit brennt ganz von allein ab.</p>
+    <p>Sollte hier jemals eine Uhr auftauchen, bitten wir um eine Schweigeminute. Also eine Wunderkerze.</p>
+    <a href="#page-title">Nach oben</a>
+  </div>
+  <div>
+    <h2>Versionsverlauf</h2>
+    <dl class="version-history">
+      <div>
+        <dt>2.0.0 Pro</dt>
+        <dd>Glatte Kerzenrechnung, Langbrenner und mehr Kerzenschein. Der Timer ist friedlich erloschen.</dd>
+      </div>
+      <div>
+        <dt>1.1.0</dt>
+        <dd>Timer für Kerzen und klassische Zeiteinheiten. Mehrere konnten gleichzeitig abbrennen.</dd>
+      </div>
+      <div>
+        <dt>1.0.0</dt>
+        <dd>Die erste Flamme. Brenndauerübersicht, Einzelumrechnung und Beispiele aus Büro und Alltag.</dd>
+      </div>
+    </dl>
+  </div>
+</footer>
 <script>
 const units = {
   seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [5, 10, 15, 30, 60] },
-  minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [5, 10, 15, 30, 45, 60, 90] },
+  minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [1, 2, 5, 10, 15, 30, 45, 60, 90] },
   hours: { label: 'Stunden', singular: 'Stunde', short: 'Std.', hours: 1, presets: [0.5, 1, 2, 4, 8, 12, 24] },
   days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30] }
 };
@@ -198,24 +227,44 @@ const candles = [
 ];
 const shortFlames = [
   {name: 'Streichhölzer', singular: 'Streichholz', burn: 10, unit: 'seconds'},
-  {name: 'Lange Streichhölzer', singular: 'Langes Streichholz', burn: 30, unit: 'seconds'},
-  {name: 'Geburtstagskerzen', singular: 'Geburtstagskerze', burn: 5, unit: 'minutes'}
+  {name: 'Lange Streichhölzer', singular: 'Langes Streichholz', combinationName: 'lange Streichhölzer', combinationSingular: 'langes Streichholz', burn: 30, unit: 'seconds'},
+  {name: 'Wunderkerzen', singular: 'Wunderkerze', burn: 60, unit: 'seconds'},
+  {name: 'Tortenfontänen XXL', singular: 'Tortenfontäne XXL', burn: 2, unit: 'minutes', perPiece: true},
+  {name: 'Geburtstagskerzen', singular: 'Geburtstagskerze', burn: 5, unit: 'minutes'},
+  {name: 'Räucherkerzen', singular: 'Räucherkerze', burn: 15, unit: 'minutes'},
+  {name: 'Räucherstäbchen', singular: 'Räucherstäbchen', burn: 30, unit: 'minutes', perPiece: true},
+  {name: 'Lange Räucherstäbchen', singular: 'Langes Räucherstäbchen', combinationName: 'lange Räucherstäbchen', combinationSingular: 'langes Räucherstäbchen', burn: 60, unit: 'minutes', perPiece: true},
+  {name: 'Opferkerzen', singular: 'Opferkerze', burn: 90, unit: 'minutes'}
+];
+const longFlames = [
+  {name: 'Schwedenfeuer', singular: 'Schwedenfeuer', burn: 5, unit: 'hours'},
+  {name: 'Lagerfeuer', singular: 'Lagerfeuer', burn: 6, unit: 'hours'},
+  {name: 'Grill-Glut', singular: 'Grill-Glut', combinationName: 'Portionen Grill-Glut', burn: 8, unit: 'hours'},
+  {name: 'Räucherspiralen', singular: 'Räucherspirale', burn: 1, unit: 'days'},
+  {name: 'Scheiterhaufen', singular: 'Scheiterhaufen', burn: 2, unit: 'days'},
+  {name: 'Grablichter', singular: 'Grablicht', burn: 3, unit: 'days'},
+  {name: 'Grablichter XXL', singular: 'Grablicht XXL', burn: 7, unit: 'days'}
 ];
 const examples = {
   Büro: [
     {quote: ['„Hast du kurz ', 'eine Geburtstagskerze', ' Zeit?“'], value: 5, unit: 'minutes'},
-    {quote: ['„Das Meeting hat ', 'ein Viertel Teelicht', ' gedauert.“'], value: 1, unit: 'hours', detail: 'Für die Mail hätte ein Streichholz gereicht.'},
-    {quote: ['„Ich hänge seit ', 'sechs Geburtstagskerzen', ' beim IT-Support in der Warteschleife.“'], value: 30, unit: 'minutes', detail: 'Haben Sie versucht, die Kerze aus- und wieder anzumachen?'},
-    {quote: ['„Für den Workshop ist ', 'ein ganzes Teelicht', ' geblockt.“'], value: 4, unit: 'hours', detail: 'Das Protokoll wird nach der Trauerfeier verschickt.'},
-    {quote: ['„Das kriegen wir in ', 'einem Stumpen', ' hin.“'], value: 40, unit: 'hours', time: '40 Arbeitsstunden', detail: 'Eine 5-Tage-Woche à 8 Stunden. Am Freitag ist der Stumpen durch. Du auch.'}
+    {quote: ['„Ich hänge seit ', 'einem Räucherstäbchen und einer Geburtstagskerze', ' beim IT-Support in der Warteschleife.“'], value: 35, unit: 'minutes', detail: 'Haben Sie versucht, die Kerze aus- und wieder anzumachen?'},
+    {quote: ['„Das Meeting hat ', 'eine halbe Opferkerze', ' gedauert.“'], value: 45, unit: 'minutes', detail: 'Geopfert wurde der Vormittag.'},
+    {quote: ['„Für den Jour fixe ist ', 'ein langes Räucherstäbchen', ' geblockt.“'], value: 1, unit: 'hours', detail: 'Im Protokoll steht hinterher nur „vertagt“.'},
+    {quote: ['„Für die Datenmigration planen wir ', 'ein Schwedenfeuer', ' ein.“'], value: 5, unit: 'hours', detail: 'Die alte Version bekommt einen würdigen Abgang.'},
+    {quote: ['„Der Server ist seit ', 'einem Lagerfeuer', ' down.“'], value: 6, unit: 'hours'},
+    {quote: ['„Das kriegen wir in ', 'einem Stumpen', ' hin.“'], value: 40, unit: 'hours', time: '40 Arbeitsstunden', detail: 'Eine 5-Tage-Woche à 8 Stunden. Am Freitag ist der Stumpen durch. Du auch.'},
+    {quote: ['„Das Ticket glimmt seit ', 'einem Scheiterhaufen', ' vor sich hin.“'], value: 2, unit: 'days', detail: 'Vom ursprünglichen Zeitplan ist nur noch Asche übrig.'}
   ],
   Alltag: [
-    {quote: ['„Ich bin in ', 'einem Achtel Teelicht', ' wieder da.“'], value: 30, unit: 'minutes'},
-    {quote: ['„Ich bin für ', 'zwei Teelichter', ' außer Haus.“'], value: 8, unit: 'hours'},
+    {quote: ['„Ich bin in ', 'einer Wunderkerze', ' unten.“'], value: 1, unit: 'minutes', detail: 'Wenn ich den Schlüssel finde. Sonst wird’s ein Teelicht.'},
+    {quote: ['„Gib mir noch ', 'eine Tortenfontäne XXL', ', dann bin ich fertig.“'], value: 2, unit: 'minutes', detail: 'Ich suche nur noch beide Schuhe.'},
     {quote: ['„Lass mich noch ', 'zwei Geburtstagskerzen', ' liegen.“'], value: 10, unit: 'minutes', detail: 'Zum Gedenken an meinen Plan, früh aufzustehen.'},
-    {quote: ['„Die Pizza ist in ', 'drei Geburtstagskerzen', ' fertig.“'], value: 15, unit: 'minutes', detail: 'Nach der vierten Kerze ist sie zur Einäscherung angemeldet.'},
-    {quote: ['„Der Film dauert ', 'ein halbes Teelicht', '.“'], value: 2, unit: 'hours', detail: 'Das Popcorn lebt erfahrungsgemäß kürzer.'},
-    {quote: ['„Ich bin für ', 'zwölf Teelichter', ' übers Wochenende weg.“'], value: 2, unit: 'days'}
+    {quote: ['„Die Pizza ist in ', 'einer Räucherkerze', ' fertig.“'], value: 15, unit: 'minutes', detail: 'Wenn es vorher schon raucht, ist das Abendessen durch.'},
+    {quote: ['„Ich hab ', 'eine Grill-Glut', ' lang geschlafen.“'], value: 8, unit: 'hours', detail: 'Selbst der Wecker hat irgendwann aufgegeben.'},
+    {quote: ['„Ich melde mich in ', 'einer Räucherspirale', ' wieder.“'], value: 1, unit: 'days', detail: 'Mein Handy hat heute Schweigegelübde.'},
+    {quote: ['„Wir sind für ', 'ein Grablicht', ' bei den Schwiegereltern.“'], value: 3, unit: 'days', detail: 'Die Hälfte davon geht fürs Verabschieden drauf.'},
+    {quote: ['„Ich bin für ', 'ein Grablicht XXL', ' im Urlaub.“'], value: 7, unit: 'days', detail: 'Der Posteingang möge in Frieden ruhen.'}
   ]
 };
 const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
@@ -225,14 +274,13 @@ const amount = document.getElementById('amount');
 const unit = document.getElementById('unit');
 const status = document.getElementById('status');
 const duration = document.getElementById('duration');
+const combination = document.getElementById('combination');
+const combinationNote = document.getElementById('combination-note');
 const presets = document.getElementById('presets');
 const results = document.getElementById('results');
 const shortResults = document.getElementById('short-results');
-const burnTimes = document.getElementById('burn-times');
-const resultsTitle = document.getElementById('result-title');
-const activeExample = document.getElementById('active-example');
+const longResults = document.getElementById('long-results');
 const exampleGroups = document.getElementById('examples');
-let selectedExample = null;
 
 function formatResult(value) {
   if (value > 0 && value < 0.0005) return tiny.format(value);
@@ -240,34 +288,127 @@ function formatResult(value) {
   return decimal.format(value);
 }
 
-const flames = [...candles, ...shortFlames];
-for (const flame of [...shortFlames, ...candles]) {
-  const row = document.createElement('div');
-  const name = document.createElement('dt');
-  name.textContent = flame.singular;
-  const time = document.createElement('dd');
-  time.textContent = flame.burn + ' ' + units[flame.unit].short;
-  row.append(name, time);
-  burnTimes.append(row);
+// Order breaks ties at equal burn times, so Grill-Glut takes precedence over the Tafelkerze.
+const flames = [...longFlames, ...candles, ...shortFlames];
+const hoursPerHalfMatch = shortFlames[0].burn * units.seconds.hours / 2;
+const denominations = flames.flatMap(flame => {
+  const whole = Math.round(flame.burn * units[flame.unit].hours / hoursPerHalfMatch);
+  return [{flame, ticks: whole, halves: 0}, {flame, ticks: whole / 2, halves: 1}];
+}).sort((first, second) => second.ticks - first.ticks || first.halves - second.halves);
+const largest = denominations[0];
+const orderedFlames = denominations.filter(piece => !piece.halves).map(piece => piece.flame);
+const minimumPieces = [0];
+const minimumHalves = [0];
+const choices = [];
+let periodicRun = 0;
+
+function chooseFlames(ticks) {
+  for (let total = choices.length || 1; total <= ticks && periodicRun < largest.ticks; total++) {
+    let bestPieces = Infinity;
+    let bestHalves = Infinity;
+    for (const piece of denominations) {
+      if (piece.ticks > total) continue;
+      const remainder = total - piece.ticks;
+      const pieces = minimumPieces[remainder] + 1;
+      const halves = minimumHalves[remainder] + piece.halves;
+      if (pieces < bestPieces || (pieces === bestPieces && halves < bestHalves)) {
+        choices[total] = piece;
+        bestPieces = pieces;
+        bestHalves = halves;
+      }
+    }
+    minimumPieces[total] = bestPieces;
+    minimumHalves[total] = bestHalves;
+    const previous = total - largest.ticks;
+    periodicRun = previous >= 0 && bestPieces === minimumPieces[previous] + 1 &&
+      bestHalves === minimumHalves[previous] ? periodicRun + 1 : 0;
+  }
+
+  const counts = new Map(orderedFlames.map(flame => [flame, 0]));
+  // Once a full block repeats, the recurrence repeats for all larger totals:
+  // each step depends only on the preceding block and adding one longest unit.
+  if (ticks >= choices.length) {
+    const extra = Math.ceil((ticks - choices.length + 1) / largest.ticks);
+    counts.set(largest.flame, extra * 2);
+    ticks -= extra * largest.ticks;
+  }
+  while (ticks > 0) {
+    const piece = choices[ticks];
+    counts.set(piece.flame, counts.get(piece.flame) + 2 - piece.halves);
+    ticks -= piece.ticks;
+  }
+  return counts;
 }
-for (const [index, candle] of flames.entries()) {
-  const card = document.createElement('article');
-  card.className = 'card';
-  const heading = document.createElement('h3');
-  heading.textContent = candle.name;
-  heading.id = 'flame-' + index;
-  const output = document.createElement('output');
-  output.setAttribute('for', 'amount unit');
-  output.setAttribute('aria-labelledby', heading.id);
-  output.setAttribute('aria-live', 'off');
-  candle.output = output;
-  const reference = document.createElement('p');
-  const referenceUnit = units[candle.unit].short;
-  const piece = candle.unit === 'seconds' ? 'Stück' : 'Kerze';
-  reference.textContent = candle.burn + ' ' + referenceUnit + ' pro ' + piece;
-  card.append(heading, output, reference);
-  const container = index < candles.length ? results : shortResults;
-  container.append(card);
+
+function showCombination(hours) {
+  const rawTicks = hours / hoursPerHalfMatch;
+  const ticks = rawTicks > 0 ? Math.max(1, Math.round(rawTicks)) : 0;
+  const valid = Number.isSafeInteger(ticks) && Number.isFinite(rawTicks);
+  const rounded = valid && Math.abs(rawTicks - ticks) > Math.max(1e-10, 2 * Number.EPSILON * rawTicks);
+
+  combinationNote.hidden = !rounded;
+  if (!valid || ticks === 0) {
+    combination.value = valid ? '0 Kerzen' : '–';
+    return;
+  }
+
+  const parts = [];
+  for (const [flame, halves] of chooseFlames(ticks)) {
+    if (!halves) continue;
+    const whole = Math.floor(halves / 2);
+    const number = (whole ? decimal.format(whole) : '') + (halves % 2 ? '½' : '');
+    const name = halves <= 2 ? flame.combinationSingular ?? flame.singular : flame.combinationName ?? flame.name;
+    parts.push(number + ' ' + name);
+  }
+  const rendered = parts.flatMap((part, index) => {
+    const term = document.createElement('span');
+    term.textContent = part;
+    return index === 0 ? [term] : [' + ', term];
+  });
+  if (rounded) rendered.unshift('≈ ');
+  combination.replaceChildren(...rendered);
+}
+
+function burnLabel(flame) {
+  const config = units[flame.unit];
+  return flame.burn + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
+}
+
+for (const [id, items] of [['burn-short', shortFlames], ['burn-candles', candles], ['burn-long', longFlames]]) {
+  const list = document.getElementById(id);
+  for (const flame of items) {
+    const row = document.createElement('div');
+    const name = document.createElement('dt');
+    name.textContent = flame.singular;
+    const time = document.createElement('dd');
+    time.textContent = burnLabel(flame);
+    row.append(name, time);
+    list.append(row);
+  }
+}
+const resultGroups = [
+  {items: candles, container: results},
+  {items: shortFlames, container: shortResults},
+  {items: longFlames, container: longResults, perPiece: true}
+];
+for (const {items, container, perPiece} of resultGroups) {
+  for (const [index, candle] of items.entries()) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const heading = document.createElement('h3');
+    heading.textContent = candle.name;
+    heading.id = container.id + '-flame-' + index;
+    const output = document.createElement('output');
+    output.setAttribute('for', 'amount unit');
+    output.setAttribute('aria-labelledby', heading.id);
+    output.setAttribute('aria-live', 'off');
+    candle.output = output;
+    const reference = document.createElement('p');
+    const piece = perPiece || candle.perPiece || candle.unit === 'seconds' ? 'Stück' : 'Kerze';
+    reference.textContent = burnLabel(candle) + ' pro ' + piece;
+    card.append(heading, output, reference);
+    container.append(card);
+  }
 }
 const shortcuts = [];
 for (const [key, config] of Object.entries(units)) {
@@ -290,18 +431,16 @@ for (const [key, config] of Object.entries(units)) {
   presets.append(group);
 }
 
-const exampleButtons = [];
 for (const [category, entries] of Object.entries(examples)) {
   const group = document.createElement('section');
   group.className = 'example-group';
   const heading = document.createElement('h3');
   heading.textContent = category;
-  const list = document.createElement('div');
+  const list = document.createElement('ul');
   list.className = 'example-list';
   for (const example of entries) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'example';
+    const card = document.createElement('li');
+    card.className = 'example';
     const label = document.createElement('span');
     label.className = 'example-label';
     const name = document.createElement('span');
@@ -314,28 +453,22 @@ for (const [category, entries] of Object.entries(examples)) {
     const unitLabel = example.value === 1 ? units[example.unit].singular : units[example.unit].label;
     time.textContent = example.time ?? decimal.format(example.value) + ' ' + unitLabel;
     label.append(name, time);
-    button.append(label);
+    card.append(label);
     if (example.detail) {
       const detail = document.createElement('span');
       detail.className = 'example-detail';
       detail.textContent = example.detail;
-      button.append(detail);
+      card.append(detail);
     }
-    button.addEventListener('click', () => {
-      setDuration(example.value, example.unit, example);
-      resultsTitle.focus();
-    });
-    list.append(button);
-    exampleButtons.push({button, example});
+    list.append(card);
   }
   group.append(heading, list);
   exampleGroups.append(group);
 }
 
-function setDuration(value, key, example = null) {
+function setDuration(value, key) {
   amount.value = decimal.format(value);
   unit.value = key;
-  selectedExample = example;
   update();
 }
 
@@ -353,6 +486,7 @@ function update() {
   status.textContent = valid || !input ? '' : 'Gib eine gültige Dauer ab 0 ein.';
   amount.setAttribute('aria-invalid', String(Boolean(input) && !valid));
   duration.textContent = valid ? input.replace('.', ',') + ' ' + (number === 1 ? selected.singular : selected.label) : '';
+  showCombination(hours);
   for (const candle of flames) {
     const burnHours = candle.burn * units[candle.unit].hours;
     candle.output.value = valid ? formatResult(hours / burnHours) : '–';
@@ -360,289 +494,10 @@ function update() {
   for (const {button, key, value} of shortcuts) {
     button.setAttribute('aria-pressed', String(key === unit.value && value === number));
   }
-  activeExample.textContent = selectedExample?.quote.join('') ?? '';
-  for (const {button, example} of exampleButtons) {
-    button.setAttribute('aria-pressed', String(selectedExample === example));
-  }
 }
-function updateManualEntry() {
-  selectedExample = null;
-  update();
-}
-amount.addEventListener('input', updateManualEntry);
-unit.addEventListener('change', updateManualEntry);
+amount.addEventListener('input', update);
+unit.addEventListener('change', update);
 update();
-</script>
-<script>
-{
-  const form = document.getElementById('timer-form');
-  const timerAmount = document.getElementById('timer-amount');
-  const timerUnit = document.getElementById('timer-unit');
-  const timerName = document.getElementById('timer-name');
-  const soundOption = document.getElementById('timer-sound');
-  const timerPresets = document.getElementById('timer-presets');
-  const timerList = document.getElementById('timer-list');
-  const error = document.getElementById('timer-error');
-  const announcement = document.getElementById('timer-announcement');
-  const storageKey = 'kerzenrechner-timers-v1';
-  const timerUnits = new Map();
-  const views = new Map();
-  const timers = readTimers();
-  let audio;
-
-  function readTimers() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-      if (!Array.isArray(saved)) return new Map();
-      return new Map(saved.filter(timer =>
-        timer && typeof timer.id === 'string' && typeof timer.name === 'string' &&
-        typeof timer.description === 'string' && Number.isSafeInteger(timer.total) && timer.total >= 1000 &&
-        Number.isSafeInteger(timer.remaining) && timer.remaining >= 0 && timer.remaining <= timer.total &&
-        (timer.deadline === null || Number.isSafeInteger(timer.deadline))
-      ).map(timer => [timer.id, timer]));
-    } catch {
-      return new Map();
-    }
-  }
-
-  function saveTimers() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify([...timers.values()]));
-    } catch {
-      // The timer remains usable when browser storage is unavailable.
-    }
-  }
-
-  function addTimerUnit(group, key, label, singular, hours) {
-    const option = document.createElement('option');
-    option.value = key;
-    option.textContent = label;
-    group.append(option);
-    timerUnits.set(key, {label, singular, hours});
-  }
-
-  const timeGroup = document.createElement('optgroup');
-  timeGroup.label = 'Zeit';
-  for (const [key, config] of Object.entries(units)) {
-    addTimerUnit(timeGroup, key, config.label, config.singular, config.hours);
-  }
-  const flameGroup = document.createElement('optgroup');
-  flameGroup.label = 'Kerzen und Streichhölzer';
-  for (const [index, candle] of [...shortFlames, ...candles].entries()) {
-    addTimerUnit(flameGroup, 'candle-' + index, candle.name, candle.singular, candle.burn * units[candle.unit].hours);
-  }
-  timerUnit.append(timeGroup, flameGroup);
-  timerUnit.value = 'minutes';
-
-  for (const [value, key] of [[10, 'seconds'], [30, 'seconds'], [5, 'minutes'], [10, 'minutes'], [15, 'minutes'], [30, 'minutes'], [1, 'hours']]) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = value + ' ' + units[key].short;
-    button.addEventListener('click', () => setTimerDuration(String(value), key));
-    timerPresets.append(button);
-  }
-
-  function setTimerDuration(value, key) {
-    timerAmount.value = value;
-    timerUnit.value = key;
-    clearError();
-  }
-
-  function clearError() {
-    error.textContent = '';
-    timerAmount.removeAttribute('aria-invalid');
-  }
-
-  function durationInMilliseconds(value, config) {
-    return Math.round(value * config.hours * 3600000);
-  }
-
-  function isTimerDuration(total) {
-    return Number.isSafeInteger(total) && total >= 1000 && total <= Number.MAX_SAFE_INTEGER - Date.now();
-  }
-
-  document.getElementById('timer-transfer').addEventListener('click', () => {
-    const total = durationInMilliseconds(readDecimal(amount.value), units[unit.value]);
-    if (isTimerDuration(total)) {
-      setTimerDuration(amount.value.trim(), unit.value);
-    } else {
-      error.textContent = 'Gib im Rechner eine gültige Dauer von mindestens einer Sekunde ein oder wähle sie hier.';
-    }
-    timerAmount.focus();
-  });
-
-  function enableAudio() {
-    try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!audio && Audio) audio = new Audio();
-      if (audio?.state === 'suspended') audio.resume().catch(() => {});
-    } catch {
-      // The visible alarm still works when audio is unavailable.
-    }
-  }
-
-  function playAlarm() {
-    if (audio?.state !== 'running') return;
-    for (const [index, frequency] of [523.25, 659.25, 783.99].entries()) {
-      const at = audio.currentTime + index * 0.19;
-      const oscillator = audio.createOscillator();
-      const volume = audio.createGain();
-      oscillator.frequency.value = frequency;
-      volume.gain.setValueAtTime(0.001, at);
-      volume.gain.exponentialRampToValueAtTime(0.18, at + 0.025);
-      volume.gain.exponentialRampToValueAtTime(0.001, at + 0.21);
-      oscillator.connect(volume);
-      volume.connect(audio.destination);
-      oscillator.start(at);
-      oscillator.stop(at + 0.22);
-    }
-  }
-
-  function clockLabel(milliseconds) {
-    const seconds = Math.ceil(milliseconds / 1000);
-    const hours = Math.floor(seconds / 3600);
-    const days = Math.floor(hours / 24);
-    const clock = [hours % 24, Math.floor(seconds / 60) % 60, seconds % 60]
-      .map(value => String(value).padStart(2, '0')).join(':');
-    return days ? days + ' ' + (days === 1 ? 'Tag' : 'Tage') + ' ' + clock : clock;
-  }
-
-  function remainingTime(timer, now = Date.now()) {
-    return timer.deadline === null ? timer.remaining : Math.max(0, timer.deadline - now);
-  }
-
-  function tick() {
-    const now = Date.now();
-    const finished = [];
-    for (const timer of timers.values()) {
-      const remaining = remainingTime(timer, now);
-      if (timer.deadline !== null && remaining === 0) {
-        timer.deadline = null;
-        timer.remaining = 0;
-        finished.push(timer);
-      }
-      updateTimerCard(timer, remaining);
-    }
-    if (finished.length) {
-      saveTimers();
-      announcement.textContent = 'Abgelaufen: ' + finished.map(timer => timer.name).join(', ');
-      if (finished.some(timer => timer.sound)) playAlarm();
-    }
-  }
-
-  function updateTimerCard(timer, remaining) {
-    const view = views.get(timer.id);
-    const running = timer.deadline !== null;
-    const state = running ? 'running' : remaining === 0 ? 'finished' : 'paused';
-    const clock = clockLabel(remaining);
-    if (view.clock.textContent !== clock) {
-      view.clock.textContent = clock;
-      view.progress.value = Math.min(1, remaining / timer.total);
-    }
-    if (view.card.dataset.state === state) return;
-
-    view.card.dataset.state = state;
-    view.status.textContent = running ? 'Läuft' : remaining === 0 ? 'Abgebrannt' : remaining === timer.total ? 'Bereit' : 'Pausiert';
-    view.toggle.textContent = running ? 'Pause' : remaining === 0 ? 'Erneut starten' : remaining === timer.total ? 'Starten' : 'Fortsetzen';
-    view.toggle.setAttribute('aria-label', view.toggle.textContent + ' – ' + timer.name);
-  }
-
-  function createTimerCard(timer) {
-    const card = document.createElement('article');
-    card.className = 'timer-card';
-    const name = document.createElement('h3');
-    name.textContent = timer.name;
-    const description = document.createElement('p');
-    description.className = 'note';
-    description.textContent = timer.description;
-    const clock = document.createElement('span');
-    clock.className = 'timer-clock';
-    clock.setAttribute('role', 'timer');
-    clock.setAttribute('aria-label', 'Restzeit – ' + timer.name);
-    const progress = document.createElement('progress');
-    progress.max = 1;
-    progress.setAttribute('aria-label', 'Verbleibender Anteil – ' + timer.name);
-    const status = document.createElement('span');
-    status.className = 'note';
-    const actions = document.createElement('div');
-    actions.className = 'timer-actions';
-    for (const [action, label] of [['toggle', 'Starten'], ['reset', 'Zurücksetzen'], ['remove', 'Entfernen']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'action';
-      button.dataset.action = action;
-      button.textContent = label;
-      button.setAttribute('aria-label', label + ' – ' + timer.name);
-      button.addEventListener('click', () => changeTimer(timer, action));
-      actions.append(button);
-    }
-    card.append(name, description, clock, progress, status, actions);
-    timerList.append(card);
-    views.set(timer.id, {card, clock, progress, status, toggle: actions.firstElementChild});
-  }
-
-  function changeTimer(timer, action) {
-    if (action === 'remove') {
-      const card = views.get(timer.id).card;
-      const next = card.nextElementSibling ?? card.previousElementSibling;
-      card.remove();
-      timers.delete(timer.id);
-      views.delete(timer.id);
-      (next?.querySelector('[data-action="toggle"]') ?? timerAmount).focus();
-    } else if (action === 'reset') {
-      timer.deadline = null;
-      timer.remaining = timer.total;
-    } else if (timer.deadline !== null) {
-      timer.remaining = remainingTime(timer);
-      timer.deadline = null;
-    } else {
-      timer.deadline = Date.now() + (timer.remaining || timer.total);
-      if (timer.sound) enableAudio();
-    }
-    saveTimers();
-    tick();
-  }
-
-  form.addEventListener('input', clearError);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const value = readDecimal(timerAmount.value);
-    const config = timerUnits.get(timerUnit.value);
-    const total = durationInMilliseconds(value, config);
-    if (!isTimerDuration(total)) {
-      error.textContent = 'Gib eine gültige Dauer von mindestens einer Sekunde ein.';
-      timerAmount.setAttribute('aria-invalid', 'true');
-      timerAmount.focus();
-      return;
-    }
-
-    const description = timerAmount.value.trim().replace('.', ',') + ' ' + (value === 1 ? config.singular : config.label);
-    const timer = {
-      id: crypto.randomUUID(),
-      name: timerName.value.trim() || description,
-      description: timerName.value.trim() ? description : '',
-      total,
-      remaining: total,
-      deadline: Date.now() + total,
-      sound: soundOption.checked
-    };
-    if (timer.sound) enableAudio();
-    clearError();
-    timers.set(timer.id, timer);
-    createTimerCard(timer);
-    announcement.textContent = 'Timer gestartet: ' + timer.name;
-    saveTimers();
-    tick();
-  });
-
-  for (const timer of timers.values()) createTimerCard(timer);
-  tick();
-  setInterval(tick, 250);
-  document.addEventListener('click', () => {
-    if ([...timers.values()].some(timer => timer.deadline !== null && timer.sound)) enableAudio();
-  });
-  document.addEventListener('visibilitychange', tick);
-}
 </script>
 </body>
 </html>
