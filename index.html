@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rechne Sekunden, Minuten, Stunden und Tage in Streichhölzer und Kerzen um.">
+<meta name="theme-color" content="#16110e">
+<title>Kerzenrechner – Die offizielle Kerzen-Zeitrechnung</title>
+<style>
+:root{color-scheme:dark;--paper:#16110e;--ink:#fff1dc;--panel:#211914;--accent:#ffc484;--line:#504031;--soft:#ccbaa5;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(70rem,100% - 3rem);margin-inline:auto;padding:3rem 0 2rem}
+.hero{display:grid;grid-template-columns:1fr minmax(11rem,27%);align-items:end;gap:1rem;padding:0 2rem 1.65rem 0;border-bottom:1px solid var(--line);position:relative;isolation:isolate}
+.hero::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-3rem 0 0;background:radial-gradient(ellipse at 86% 44%,#9f4e253b,transparent 56%)}
+h1,h2,h3,p{margin:0}
+h1{font:400 clamp(3rem,8vw,6.7rem)/.97 var(--serif);letter-spacing:-.08em;color:#ffe0b6}
+.hero p{margin-top:1rem;color:var(--soft);font-size:clamp(1rem,2vw,1.22rem)}
+.scene{display:flex;align-items:end;justify-content:center;gap:9%;height:7.6rem;border-bottom:1px solid #755037;padding-inline:1rem}
+.candle{position:relative;display:block;width:var(--w);height:var(--h);border-radius:.32rem .32rem .12rem .12rem;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 30%,rgba(255,255,255,.25) 60%,transparent),var(--wax)}
+.candle::before{content:'';position:absolute;left:50%;bottom:calc(100% - 1px);width:2px;height:.48rem;background:#3e3123}
+.candle::after{content:'';position:absolute;left:50%;bottom:calc(100% + .26rem);width:.63rem;height:1.04rem;transform:translateX(-45%) rotate(9deg);transform-origin:center bottom;border-radius:90% 15% 65% 60%;background:linear-gradient(155deg,#fff1ad 20%,#f0a051 77%,#ac4e2c);box-shadow:0 0 .8rem #ecae64,0 0 2.3rem .42rem #ef7c464f}
+@media(prefers-reduced-motion:no-preference){
+  .candle::after{animation:flicker 2.9s ease-in-out infinite alternate}
+  .candle:nth-child(even)::after{animation-delay:-1.3s}
+  @keyframes flicker{40%{transform:translateX(-45%) rotate(4deg) scaleY(.95)}75%{transform:translateX(-45%) rotate(14deg) scaleY(1.05)}}
+}
+.tea{--w:2rem;--h:.7rem;--wax:#b3b69e}
+.table{--w:.85rem;--h:3.8rem;--wax:#e99d73}
+.taper{--w:.67rem;--h:5.7rem;--wax:#818d59}
+.pillar{--w:2.08rem;--h:2.6rem;--wax:#e1c37e}
+.burn-times{padding:1.15rem 0 1.05rem;border-bottom:1px solid var(--line)}
+.burn-times h2{margin-bottom:.65rem}
+.burn-list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem .65rem;margin:0}
+.burn-list div{display:grid;align-content:space-between;gap:.12rem;padding:.45rem .6rem;border-left:1px solid var(--line)}
+.burn-list dt{font-size:.875rem;overflow-wrap:anywhere}
+.burn-list dd{margin:0;color:var(--accent);font-weight:750;white-space:nowrap}
+.burn-times .note{margin-top:.55rem}
+.calculator{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(1.5rem,4vw,3rem);padding-top:1.55rem}
+.controls{background:var(--panel);padding:clamp(1rem,2.4vw,1.65rem);border:1px solid var(--line);border-radius:1rem}
+h2{font:400 1.85rem/1.15 var(--serif);letter-spacing:-.035em;margin-bottom:1.05rem}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.7rem,1fr);gap:.65rem}
+label,legend{font-size:.875rem;font-weight:650}
+input,select{margin-top:.3rem;width:100%;height:3.1rem;border:1px solid #866c56;border-radius:.5rem;background:#18120f;color:var(--ink);font:inherit;padding:.55rem .65rem}
+input{font-size:1.25rem;font-variant-numeric:tabular-nums}
+select{appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-repeat:no-repeat}
+fieldset{padding:0;border:0;margin:1.05rem 0 0;min-width:0}
+legend{padding:0;margin-bottom:.35rem;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:.32rem}
+button{color:inherit;font:inherit;cursor:pointer}
+.chips button{border:1px solid var(--line);border-radius:.42rem;background:transparent;padding:.26rem .55rem;min-height:2.35rem;font-size:.875rem;min-width:2.15rem}
+.chips button:hover{border-color:var(--accent);background:var(--paper)}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#status{color:var(--accent);margin-top:.65rem;font-size:.875rem}
+#status:empty{display:none}
+.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-bottom:1.05rem}
+.results-head h2{margin-bottom:0}
+#duration{color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.short-heading{font:400 1.4rem/1.15 var(--serif);margin:1rem 0 .55rem}
+.short-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.short-cards .card{min-height:6rem;padding:.65rem .7rem}
+.short-cards h3{font-size:.875rem;overflow-wrap:anywhere}
+.short-cards output{font-size:clamp(1.35rem,3vw,2.1rem)}
+.short-cards .card p{font-size:.78rem}
+.card{--tint:#291e17;display:grid;align-content:space-between;min-height:9.55rem;background:radial-gradient(ellipse at 10% 110%,#c16f2426,transparent 70%),var(--tint);border-radius:.85rem;border:1px solid var(--line);padding:.9rem 1rem}
+.card:nth-child(2){--tint:#301d17}
+.card:nth-child(3){--tint:#252119}
+.card:nth-child(4){--tint:#322517}
+.card h3{font-size:1rem;font-weight:650}
+.card p{color:var(--soft);font-size:.88rem}
+output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere;font-variant-numeric:lining-nums;margin:.3rem 0}
+.note{font-size:.85rem;color:var(--soft);margin-top:.8rem}
+.examples{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+.example-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.example-group h3{margin-bottom:.55rem;color:var(--accent);font-size:.95rem}
+.example-list{display:grid;gap:.45rem}
+.example{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.65rem .8rem}
+.example:hover,.example[aria-pressed=true]{border-color:var(--accent);background:#35251a}
+.example-label{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;font-weight:650}
+.example-label strong{color:#ffe0b6;font-weight:800}
+.example-time{color:var(--accent);white-space:nowrap;font-size:.88rem;font-weight:500}
+.example-detail{display:block;margin-top:.16rem;color:var(--soft);font-size:.88rem}
+#active-example{margin-top:.65rem;color:var(--accent);font-size:.9rem}
+#active-example:empty{display:none}
+@media(max-width:700px){main{width:calc(100% - 2rem);padding-top:2rem}.hero{padding-right:0;grid-template-columns:1fr auto}.scene{width:7.5rem;height:6.25rem;gap:.5rem;padding:0 .2rem}.taper{--h:4.7rem}.table{--h:3.15rem}.pillar{--h:2.15rem;--w:1.6rem}.tea{--w:1.45rem}.calculator{grid-template-columns:1fr;padding-top:1.25rem}.card{min-height:7.6rem}}
+@media(max-width:960px){.burn-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:550px){.burn-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.example-groups{grid-template-columns:1fr;gap:1rem}}
+@media(max-width:420px){.short-cards{grid-template-columns:1fr}.short-cards .card{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:0}.short-cards output{grid-column:2;grid-row:1 / 3;margin:0 0 0 .4rem}.short-cards .card p{grid-column:1}}
+@media(max-width:420px){.hero{grid-template-columns:1fr}.scene{position:absolute;right:0;bottom:.6rem;width:5.25rem;height:auto;gap:.32rem;border:0}.hero p{padding-right:5.4rem}.scene .taper{--h:1.9rem}.scene .table{--h:1.25rem}.scene .pillar{--h:.95rem;--w:1.1rem}.scene .tea{--w:.9rem;--h:.4rem}h1{font-size:clamp(2.65rem,13vw,4rem)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div><h1>Kerzenrechner</h1><p>Die offizielle Kerzen-Zeitrechnung</p></div>
+  <div class="scene" aria-hidden="true"><i class="candle tea"></i><i class="candle table"></i><i class="candle taper"></i><i class="candle pillar"></i></div>
+</header>
+<section class="burn-times" aria-labelledby="burn-title">
+  <h2 id="burn-title">Was brennt wie lange?</h2>
+  <dl class="burn-list" id="burn-times"></dl>
+  <p class="note">Richtwerte für den Rechner. Die tatsächliche Brenndauer kann abweichen.</p>
+</section>
+<div class="calculator">
+  <section class="controls" aria-labelledby="input-title">
+    <h2 id="input-title">Zeit eingeben</h2>
+    <div class="entry">
+      <label for="amount">Dauer<input id="amount" inputmode="decimal" value="4" autocomplete="off" aria-describedby="status"></label>
+      <label for="unit">Einheit<select id="unit"><option value="seconds">Sekunden</option><option value="minutes">Minuten</option><option value="hours" selected>Stunden</option><option value="days">Tage</option></select></label>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="presets"></div>
+  </section>
+  <section aria-labelledby="result-title">
+    <div class="results-head"><h2 id="result-title" tabindex="-1">Zeit in Kerzen</h2><p id="duration" aria-live="polite"></p></div>
+    <div class="cards" id="results"></div>
+    <h3 class="short-heading">Kurze Flammen</h3>
+    <div class="short-cards" id="short-results"></div>
+    <p id="active-example" aria-live="polite"></p>
+  </section>
+</div>
+<section class="examples" aria-labelledby="example-title">
+  <h2 id="example-title">Beispiele zum Anklicken</h2>
+  <div class="example-groups" id="examples"></div>
+</section>
+<noscript>Aktiviere JavaScript, um den Kerzenrechner zu verwenden.</noscript>
+</main>
+<script>
+const units = {
+  seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [5, 10, 15, 30, 60] },
+  minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [5, 10, 15, 30, 45, 60, 90] },
+  hours: { label: 'Stunden', singular: 'Stunde', short: 'Std.', hours: 1, presets: [0.5, 1, 2, 4, 8, 12, 24] },
+  days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30] }
+};
+const candles = [
+  {name: 'Teelichter', singular: 'Teelicht', burn: 4, unit: 'hours'},
+  {name: 'Tafelkerzen', singular: 'Tafelkerze', burn: 8, unit: 'hours'},
+  {name: 'Stabkerzen', singular: 'Stabkerze', burn: 12, unit: 'hours'},
+  {name: 'Stumpenkerzen', singular: 'Stumpenkerze', burn: 40, unit: 'hours'}
+];
+const shortFlames = [
+  {name: 'Streichhölzer', singular: 'Streichholz', burn: 10, unit: 'seconds'},
+  {name: 'Lange Streichhölzer', singular: 'Langes Streichholz', burn: 30, unit: 'seconds'},
+  {name: 'Geburtstagskerzen', singular: 'Geburtstagskerze', burn: 5, unit: 'minutes'}
+];
+const examples = {
+  Büro: [
+    {quote: ['„Hast du kurz ', 'eine Geburtstagskerze', ' Zeit?“'], value: 5, unit: 'minutes'},
+    {quote: ['„Das Meeting hat ', 'ein Viertel Teelicht', ' gedauert.“'], value: 1, unit: 'hours', detail: 'Für die Mail hätte ein Streichholz gereicht.'},
+    {quote: ['„Ich hänge seit ', 'sechs Geburtstagskerzen', ' beim IT-Support in der Warteschleife.“'], value: 30, unit: 'minutes', detail: 'Haben Sie versucht, die Kerze aus- und wieder anzumachen?'},
+    {quote: ['„Für den Workshop ist ', 'ein ganzes Teelicht', ' geblockt.“'], value: 4, unit: 'hours', detail: 'Das Protokoll wird nach der Trauerfeier verschickt.'},
+    {quote: ['„Das kriegen wir in ', 'einem Stumpen', ' hin.“'], value: 40, unit: 'hours', time: '40 Arbeitsstunden', detail: 'Eine 5-Tage-Woche à 8 Stunden. Am Freitag ist der Stumpen durch. Du auch.'}
+  ],
+  Alltag: [
+    {quote: ['„Ich bin in ', 'einem Achtel Teelicht', ' wieder da.“'], value: 30, unit: 'minutes'},
+    {quote: ['„Ich bin für ', 'zwei Teelichter', ' außer Haus.“'], value: 8, unit: 'hours'},
+    {quote: ['„Lass mich noch ', 'zwei Geburtstagskerzen', ' liegen.“'], value: 10, unit: 'minutes', detail: 'Zum Gedenken an meinen Plan, früh aufzustehen.'},
+    {quote: ['„Die Pizza ist in ', 'drei Geburtstagskerzen', ' fertig.“'], value: 15, unit: 'minutes', detail: 'Nach der vierten Kerze ist sie zur Einäscherung angemeldet.'},
+    {quote: ['„Der Film dauert ', 'ein halbes Teelicht', '.“'], value: 2, unit: 'hours', detail: 'Das Popcorn lebt erfahrungsgemäß kürzer.'},
+    {quote: ['„Ich bin für ', 'zwölf Teelichter', ' übers Wochenende weg.“'], value: 2, unit: 'days'}
+  ]
+};
+const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
+const tiny = new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 3, notation: 'scientific' });
+const scientific = new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 4, notation: 'scientific' });
+const amount = document.getElementById('amount');
+const unit = document.getElementById('unit');
+const status = document.getElementById('status');
+const duration = document.getElementById('duration');
+const presets = document.getElementById('presets');
+const results = document.getElementById('results');
+const shortResults = document.getElementById('short-results');
+const burnTimes = document.getElementById('burn-times');
+const resultsTitle = document.getElementById('result-title');
+const activeExample = document.getElementById('active-example');
+const exampleGroups = document.getElementById('examples');
+let selectedExample = null;
+
+function formatResult(value) {
+  if (value > 0 && value < 0.0005) return tiny.format(value);
+  if (value >= 1e9) return scientific.format(value);
+  return decimal.format(value);
+}
+
+const flames = [...candles, ...shortFlames];
+for (const flame of [...shortFlames, ...candles]) {
+  const row = document.createElement('div');
+  const name = document.createElement('dt');
+  name.textContent = flame.singular;
+  const time = document.createElement('dd');
+  time.textContent = flame.burn + ' ' + units[flame.unit].short;
+  row.append(name, time);
+  burnTimes.append(row);
+}
+for (const [index, candle] of flames.entries()) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  const heading = document.createElement('h3');
+  heading.textContent = candle.name;
+  heading.id = 'flame-' + index;
+  const output = document.createElement('output');
+  output.setAttribute('for', 'amount unit');
+  output.setAttribute('aria-labelledby', heading.id);
+  output.setAttribute('aria-live', 'off');
+  candle.output = output;
+  const reference = document.createElement('p');
+  const referenceUnit = units[candle.unit].short;
+  const piece = candle.unit === 'seconds' ? 'Stück' : 'Kerze';
+  reference.textContent = candle.burn + ' ' + referenceUnit + ' pro ' + piece;
+  card.append(heading, output, reference);
+  const container = index < candles.length ? results : shortResults;
+  container.append(card);
+}
+const shortcuts = [];
+for (const [key, config] of Object.entries(units)) {
+  const group = document.createElement('fieldset');
+  const label = document.createElement('legend');
+  label.textContent = config.label;
+  const buttons = document.createElement('div');
+  buttons.className = 'chips';
+  for (const value of config.presets) {
+    const button = document.createElement('button');
+    const label = value === 1 ? config.singular : config.label;
+    button.type = 'button';
+    button.textContent = decimal.format(value);
+    button.setAttribute('aria-label', button.textContent + ' ' + label);
+    button.addEventListener('click', () => setDuration(value, key));
+    buttons.append(button);
+    shortcuts.push({button, key, value});
+  }
+  group.append(label, buttons);
+  presets.append(group);
+}
+
+const exampleButtons = [];
+for (const [category, entries] of Object.entries(examples)) {
+  const group = document.createElement('section');
+  group.className = 'example-group';
+  const heading = document.createElement('h3');
+  heading.textContent = category;
+  const list = document.createElement('div');
+  list.className = 'example-list';
+  for (const example of entries) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'example';
+    const label = document.createElement('span');
+    label.className = 'example-label';
+    const name = document.createElement('span');
+    const [before, flame, after] = example.quote;
+    const emphasis = document.createElement('strong');
+    emphasis.textContent = flame;
+    name.append(before, emphasis, after);
+    const time = document.createElement('span');
+    time.className = 'example-time';
+    const unitLabel = example.value === 1 ? units[example.unit].singular : units[example.unit].label;
+    time.textContent = example.time ?? decimal.format(example.value) + ' ' + unitLabel;
+    label.append(name, time);
+    button.append(label);
+    if (example.detail) {
+      const detail = document.createElement('span');
+      detail.className = 'example-detail';
+      detail.textContent = example.detail;
+      button.append(detail);
+    }
+    button.addEventListener('click', () => {
+      setDuration(example.value, example.unit, example);
+      resultsTitle.focus();
+    });
+    list.append(button);
+    exampleButtons.push({button, example});
+  }
+  group.append(heading, list);
+  exampleGroups.append(group);
+}
+
+function setDuration(value, key, example = null) {
+  amount.value = decimal.format(value);
+  unit.value = key;
+  selectedExample = example;
+  update();
+}
+
+function update() {
+  const input = amount.value.trim();
+  const number = /^\d+(?:[,.]\d*)?$|^[,.]\d+$/.test(input)
+    ? Number(input.replace(',', '.'))
+    : NaN;
+  const selected = units[unit.value];
+  const hours = number * selected.hours;
+  const valid = Number.isFinite(hours);
+  status.textContent = valid || !input ? '' : 'Gib eine gültige Dauer ab 0 ein.';
+  amount.setAttribute('aria-invalid', String(Boolean(input) && !valid));
+  duration.textContent = valid ? input.replace('.', ',') + ' ' + (number === 1 ? selected.singular : selected.label) : '';
+  for (const candle of flames) {
+    const burnHours = candle.burn * units[candle.unit].hours;
+    candle.output.value = valid ? formatResult(hours / burnHours) : '–';
+  }
+  for (const {button, key, value} of shortcuts) {
+    button.setAttribute('aria-pressed', String(key === unit.value && value === number));
+  }
+  activeExample.textContent = selectedExample?.quote.join('') ?? '';
+  for (const {button, example} of exampleButtons) {
+    button.setAttribute('aria-pressed', String(selectedExample === example));
+  }
+}
+function updateManualEntry() {
+  selectedExample = null;
+  update();
+}
+amount.addEventListener('input', updateManualEntry);
+unit.addEventListener('change', updateManualEntry);
+update();
+</script>
+</body>
+</html>
