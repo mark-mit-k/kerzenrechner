@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Rechne Sekunden, Minuten, Stunden und Tage in Streichhölzer und Kerzen um.">
+<meta name="description" content="Rechne Zeit in Streichhölzer und Kerzen um und stelle einen Timer in deiner Lieblingseinheit.">
 <meta name="theme-color" content="#16110e">
 <title>Kerzenrechner – Die offizielle Kerzen-Zeitrechnung</title>
 <style>
@@ -84,6 +84,34 @@ output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08
 .example-detail{display:block;margin-top:.16rem;color:var(--soft);font-size:.88rem}
 #active-example{margin-top:.65rem;color:var(--accent);font-size:.9rem}
 #active-example:empty{display:none}
+.timer-link{display:inline-block;margin-top:.7rem;color:var(--accent);font-size:.875rem;text-underline-offset:.2em}
+.timer-section{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line);scroll-margin-top:1rem}
+.timer-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(1.5rem,4vw,3rem)}
+.timer-layout .entry{margin-bottom:.75rem}
+.timer-label{display:block}
+.timer-label input{font-size:1rem}
+.timer-options{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.85rem}
+.timer-sound{display:inline-flex;align-items:center;gap:.4rem}
+.timer-sound input{margin:0;width:1.05rem;height:1.05rem;accent-color:var(--accent)}
+.action{border:1px solid var(--line);border-radius:.5rem;background:var(--panel);padding:.43rem .65rem;font-size:.875rem;min-height:2.45rem}
+.action:hover{border-color:var(--accent)}
+.action-primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:750}
+.timer-list{display:grid;gap:.65rem}
+.timer-list:empty::after{content:'Hier erscheinen deine Timer.';color:var(--soft);font-size:.875rem}
+.timer-card{display:grid;gap:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:.75rem .85rem}
+.timer-card[data-state=finished]{border-color:var(--accent)}
+.timer-card h3{font-size:1rem;overflow-wrap:anywhere}
+.timer-card .note{margin-top:0}
+.timer-card .note:empty{display:none}
+.timer-clock{font:400 2.15rem/1.1 var(--serif);font-variant-numeric:tabular-nums;color:var(--accent);overflow-wrap:anywhere}
+.timer-card progress{width:100%;height:.45rem;accent-color:var(--accent)}
+.timer-actions{display:flex;flex-wrap:wrap;gap:.35rem}
+.timer-feedback{color:var(--accent);margin-top:.55rem;font-size:.875rem}
+.timer-feedback:empty{display:none}
+.timer-list-region h3{margin-bottom:.6rem;font-size:1rem}
+.timer-list-region .timer-card h3{margin-bottom:0}
+.timer-transfer{margin-top:.75rem}
+@media(max-width:700px){.timer-layout{grid-template-columns:1fr}}
 @media(max-width:700px){main{width:calc(100% - 2rem);padding-top:2rem}.hero{padding-right:0;grid-template-columns:1fr auto}.scene{width:7.5rem;height:6.25rem;gap:.5rem;padding:0 .2rem}.taper{--h:4.7rem}.table{--h:3.15rem}.pillar{--h:2.15rem;--w:1.6rem}.tea{--w:1.45rem}.calculator{grid-template-columns:1fr;padding-top:1.25rem}.card{min-height:7.6rem}}
 @media(max-width:960px){.burn-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:550px){.burn-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -95,7 +123,7 @@ output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08
 <body>
 <main>
 <header class="hero">
-  <div><h1>Kerzenrechner</h1><p>Die offizielle Kerzen-Zeitrechnung</p></div>
+  <div><h1>Kerzenrechner</h1><p>Die offizielle Kerzen-Zeitrechnung</p><a class="timer-link" href="#timer-title">Zum Timer</a></div>
   <div class="scene" aria-hidden="true"><i class="candle tea"></i><i class="candle table"></i><i class="candle taper"></i><i class="candle pillar"></i></div>
 </header>
 <section class="burn-times" aria-labelledby="burn-title">
@@ -119,8 +147,36 @@ output{display:block;color:var(--accent);font:400 clamp(1.85rem,4vw,3.8rem)/1.08
     <h3 class="short-heading">Kurze Flammen</h3>
     <div class="short-cards" id="short-results"></div>
     <p id="active-example" aria-live="polite"></p>
+    <button class="action timer-transfer" id="timer-transfer" type="button">Diese Zeit als Timer übernehmen</button>
   </section>
 </div>
+<section class="timer-section" aria-labelledby="timer-title">
+  <h2 id="timer-title">Timer stellen</h2>
+  <div class="timer-layout">
+    <form class="controls" id="timer-form">
+      <div class="entry">
+        <label for="timer-amount">Dauer<input id="timer-amount" inputmode="decimal" value="5" autocomplete="off" aria-describedby="timer-error"></label>
+        <label for="timer-unit">Einheit<select id="timer-unit"></select></label>
+      </div>
+      <label class="timer-label" for="timer-name">Name (optional)<input id="timer-name" placeholder="z. B. Pizza" maxlength="70"></label>
+      <fieldset>
+        <legend>Schnellwahl</legend>
+        <div class="chips" id="timer-presets"></div>
+      </fieldset>
+      <div class="timer-options">
+        <label class="timer-sound"><input id="timer-sound" type="checkbox" checked>Ton am Ende</label>
+        <button class="action action-primary" type="submit">Timer starten</button>
+      </div>
+      <p class="timer-feedback" id="timer-error" role="status"></p>
+      <p class="note">Lass den Tab für den Signalton geöffnet. Klicke nach einem Neuladen einmal auf die Seite, um den Ton zu aktivieren.</p>
+    </form>
+    <section class="timer-list-region" aria-labelledby="timer-list-title">
+      <h3 id="timer-list-title">Deine Timer</h3>
+      <div class="timer-list" id="timer-list"></div>
+      <p class="timer-feedback" id="timer-announcement" role="status"></p>
+    </section>
+  </div>
+</section>
 <section class="examples" aria-labelledby="example-title">
   <h2 id="example-title">Beispiele zum Anklicken</h2>
   <div class="example-groups" id="examples"></div>
@@ -283,11 +339,14 @@ function setDuration(value, key, example = null) {
   update();
 }
 
+function readDecimal(input) {
+  const value = input.trim();
+  return /^\d+(?:[,.]\d*)?$|^[,.]\d+$/.test(value) ? Number(value.replace(',', '.')) : NaN;
+}
+
 function update() {
   const input = amount.value.trim();
-  const number = /^\d+(?:[,.]\d*)?$|^[,.]\d+$/.test(input)
-    ? Number(input.replace(',', '.'))
-    : NaN;
+  const number = readDecimal(input);
   const selected = units[unit.value];
   const hours = number * selected.hours;
   const valid = Number.isFinite(hours);
@@ -313,6 +372,277 @@ function updateManualEntry() {
 amount.addEventListener('input', updateManualEntry);
 unit.addEventListener('change', updateManualEntry);
 update();
+</script>
+<script>
+{
+  const form = document.getElementById('timer-form');
+  const timerAmount = document.getElementById('timer-amount');
+  const timerUnit = document.getElementById('timer-unit');
+  const timerName = document.getElementById('timer-name');
+  const soundOption = document.getElementById('timer-sound');
+  const timerPresets = document.getElementById('timer-presets');
+  const timerList = document.getElementById('timer-list');
+  const error = document.getElementById('timer-error');
+  const announcement = document.getElementById('timer-announcement');
+  const storageKey = 'kerzenrechner-timers-v1';
+  const timerUnits = new Map();
+  const views = new Map();
+  const timers = readTimers();
+  let audio;
+
+  function readTimers() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      if (!Array.isArray(saved)) return new Map();
+      return new Map(saved.filter(timer =>
+        timer && typeof timer.id === 'string' && typeof timer.name === 'string' &&
+        typeof timer.description === 'string' && Number.isSafeInteger(timer.total) && timer.total >= 1000 &&
+        Number.isSafeInteger(timer.remaining) && timer.remaining >= 0 && timer.remaining <= timer.total &&
+        (timer.deadline === null || Number.isSafeInteger(timer.deadline))
+      ).map(timer => [timer.id, timer]));
+    } catch {
+      return new Map();
+    }
+  }
+
+  function saveTimers() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...timers.values()]));
+    } catch {
+      // The timer remains usable when browser storage is unavailable.
+    }
+  }
+
+  function addTimerUnit(group, key, label, singular, hours) {
+    const option = document.createElement('option');
+    option.value = key;
+    option.textContent = label;
+    group.append(option);
+    timerUnits.set(key, {label, singular, hours});
+  }
+
+  const timeGroup = document.createElement('optgroup');
+  timeGroup.label = 'Zeit';
+  for (const [key, config] of Object.entries(units)) {
+    addTimerUnit(timeGroup, key, config.label, config.singular, config.hours);
+  }
+  const flameGroup = document.createElement('optgroup');
+  flameGroup.label = 'Kerzen und Streichhölzer';
+  for (const [index, candle] of [...shortFlames, ...candles].entries()) {
+    addTimerUnit(flameGroup, 'candle-' + index, candle.name, candle.singular, candle.burn * units[candle.unit].hours);
+  }
+  timerUnit.append(timeGroup, flameGroup);
+  timerUnit.value = 'minutes';
+
+  for (const [value, key] of [[10, 'seconds'], [30, 'seconds'], [5, 'minutes'], [10, 'minutes'], [15, 'minutes'], [30, 'minutes'], [1, 'hours']]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = value + ' ' + units[key].short;
+    button.addEventListener('click', () => setTimerDuration(String(value), key));
+    timerPresets.append(button);
+  }
+
+  function setTimerDuration(value, key) {
+    timerAmount.value = value;
+    timerUnit.value = key;
+    clearError();
+  }
+
+  function clearError() {
+    error.textContent = '';
+    timerAmount.removeAttribute('aria-invalid');
+  }
+
+  function durationInMilliseconds(value, config) {
+    return Math.round(value * config.hours * 3600000);
+  }
+
+  function isTimerDuration(total) {
+    return Number.isSafeInteger(total) && total >= 1000 && total <= Number.MAX_SAFE_INTEGER - Date.now();
+  }
+
+  document.getElementById('timer-transfer').addEventListener('click', () => {
+    const total = durationInMilliseconds(readDecimal(amount.value), units[unit.value]);
+    if (isTimerDuration(total)) {
+      setTimerDuration(amount.value.trim(), unit.value);
+    } else {
+      error.textContent = 'Gib im Rechner eine gültige Dauer von mindestens einer Sekunde ein oder wähle sie hier.';
+    }
+    timerAmount.focus();
+  });
+
+  function enableAudio() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!audio && Audio) audio = new Audio();
+      if (audio?.state === 'suspended') audio.resume().catch(() => {});
+    } catch {
+      // The visible alarm still works when audio is unavailable.
+    }
+  }
+
+  function playAlarm() {
+    if (audio?.state !== 'running') return;
+    for (const [index, frequency] of [523.25, 659.25, 783.99].entries()) {
+      const at = audio.currentTime + index * 0.19;
+      const oscillator = audio.createOscillator();
+      const volume = audio.createGain();
+      oscillator.frequency.value = frequency;
+      volume.gain.setValueAtTime(0.001, at);
+      volume.gain.exponentialRampToValueAtTime(0.18, at + 0.025);
+      volume.gain.exponentialRampToValueAtTime(0.001, at + 0.21);
+      oscillator.connect(volume);
+      volume.connect(audio.destination);
+      oscillator.start(at);
+      oscillator.stop(at + 0.22);
+    }
+  }
+
+  function clockLabel(milliseconds) {
+    const seconds = Math.ceil(milliseconds / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const days = Math.floor(hours / 24);
+    const clock = [hours % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => String(value).padStart(2, '0')).join(':');
+    return days ? days + ' ' + (days === 1 ? 'Tag' : 'Tage') + ' ' + clock : clock;
+  }
+
+  function remainingTime(timer, now = Date.now()) {
+    return timer.deadline === null ? timer.remaining : Math.max(0, timer.deadline - now);
+  }
+
+  function tick() {
+    const now = Date.now();
+    const finished = [];
+    for (const timer of timers.values()) {
+      const remaining = remainingTime(timer, now);
+      if (timer.deadline !== null && remaining === 0) {
+        timer.deadline = null;
+        timer.remaining = 0;
+        finished.push(timer);
+      }
+      updateTimerCard(timer, remaining);
+    }
+    if (finished.length) {
+      saveTimers();
+      announcement.textContent = 'Abgelaufen: ' + finished.map(timer => timer.name).join(', ');
+      if (finished.some(timer => timer.sound)) playAlarm();
+    }
+  }
+
+  function updateTimerCard(timer, remaining) {
+    const view = views.get(timer.id);
+    const running = timer.deadline !== null;
+    const state = running ? 'running' : remaining === 0 ? 'finished' : 'paused';
+    const clock = clockLabel(remaining);
+    if (view.clock.textContent !== clock) {
+      view.clock.textContent = clock;
+      view.progress.value = Math.min(1, remaining / timer.total);
+    }
+    if (view.card.dataset.state === state) return;
+
+    view.card.dataset.state = state;
+    view.status.textContent = running ? 'Läuft' : remaining === 0 ? 'Abgebrannt' : remaining === timer.total ? 'Bereit' : 'Pausiert';
+    view.toggle.textContent = running ? 'Pause' : remaining === 0 ? 'Erneut starten' : remaining === timer.total ? 'Starten' : 'Fortsetzen';
+    view.toggle.setAttribute('aria-label', view.toggle.textContent + ' – ' + timer.name);
+  }
+
+  function createTimerCard(timer) {
+    const card = document.createElement('article');
+    card.className = 'timer-card';
+    const name = document.createElement('h3');
+    name.textContent = timer.name;
+    const description = document.createElement('p');
+    description.className = 'note';
+    description.textContent = timer.description;
+    const clock = document.createElement('span');
+    clock.className = 'timer-clock';
+    clock.setAttribute('role', 'timer');
+    clock.setAttribute('aria-label', 'Restzeit – ' + timer.name);
+    const progress = document.createElement('progress');
+    progress.max = 1;
+    progress.setAttribute('aria-label', 'Verbleibender Anteil – ' + timer.name);
+    const status = document.createElement('span');
+    status.className = 'note';
+    const actions = document.createElement('div');
+    actions.className = 'timer-actions';
+    for (const [action, label] of [['toggle', 'Starten'], ['reset', 'Zurücksetzen'], ['remove', 'Entfernen']]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'action';
+      button.dataset.action = action;
+      button.textContent = label;
+      button.setAttribute('aria-label', label + ' – ' + timer.name);
+      button.addEventListener('click', () => changeTimer(timer, action));
+      actions.append(button);
+    }
+    card.append(name, description, clock, progress, status, actions);
+    timerList.append(card);
+    views.set(timer.id, {card, clock, progress, status, toggle: actions.firstElementChild});
+  }
+
+  function changeTimer(timer, action) {
+    if (action === 'remove') {
+      const card = views.get(timer.id).card;
+      const next = card.nextElementSibling ?? card.previousElementSibling;
+      card.remove();
+      timers.delete(timer.id);
+      views.delete(timer.id);
+      (next?.querySelector('[data-action="toggle"]') ?? timerAmount).focus();
+    } else if (action === 'reset') {
+      timer.deadline = null;
+      timer.remaining = timer.total;
+    } else if (timer.deadline !== null) {
+      timer.remaining = remainingTime(timer);
+      timer.deadline = null;
+    } else {
+      timer.deadline = Date.now() + (timer.remaining || timer.total);
+      if (timer.sound) enableAudio();
+    }
+    saveTimers();
+    tick();
+  }
+
+  form.addEventListener('input', clearError);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = readDecimal(timerAmount.value);
+    const config = timerUnits.get(timerUnit.value);
+    const total = durationInMilliseconds(value, config);
+    if (!isTimerDuration(total)) {
+      error.textContent = 'Gib eine gültige Dauer von mindestens einer Sekunde ein.';
+      timerAmount.setAttribute('aria-invalid', 'true');
+      timerAmount.focus();
+      return;
+    }
+
+    const description = timerAmount.value.trim().replace('.', ',') + ' ' + (value === 1 ? config.singular : config.label);
+    const timer = {
+      id: crypto.randomUUID(),
+      name: timerName.value.trim() || description,
+      description: timerName.value.trim() ? description : '',
+      total,
+      remaining: total,
+      deadline: Date.now() + total,
+      sound: soundOption.checked
+    };
+    if (timer.sound) enableAudio();
+    clearError();
+    timers.set(timer.id, timer);
+    createTimerCard(timer);
+    announcement.textContent = 'Timer gestartet: ' + timer.name;
+    saveTimers();
+    tick();
+  });
+
+  for (const timer of timers.values()) createTimerCard(timer);
+  tick();
+  setInterval(tick, 250);
+  document.addEventListener('click', () => {
+    if ([...timers.values()].some(timer => timer.deadline !== null && timer.sound)) enableAudio();
+  });
+  document.addEventListener('visibilitychange', tick);
+}
 </script>
 </body>
 </html>
