@@ -198,6 +198,10 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
     <h2>Versionsverlauf</h2>
     <dl class="version-history">
       <div>
+        <dt>2.1.0 Pro</dt>
+        <dd>Die EDEKA-Palette ist da. 18.000 Brennstunden. Endlich gibt’s mehr Zeit im Einzelhandel.</dd>
+      </div>
+      <div>
         <dt>2.0.0 Pro</dt>
         <dd>Glatte Kerzenrechnung, Langbrenner und mehr Kerzenschein. Der Timer ist friedlich erloschen.</dd>
       </div>
@@ -217,7 +221,7 @@ const units = {
   seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [5, 10, 15, 30, 60] },
   minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [1, 2, 5, 10, 15, 30, 45, 60, 90] },
   hours: { label: 'Stunden', singular: 'Stunde', short: 'Std.', hours: 1, presets: [0.5, 1, 2, 4, 8, 12, 24] },
-  days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30] }
+  days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30, 750] }
 };
 const candles = [
   {name: 'Teelichter', singular: 'Teelicht', burn: 4, unit: 'hours'},
@@ -236,6 +240,7 @@ const shortFlames = [
   {name: 'Lange Räucherstäbchen', singular: 'Langes Räucherstäbchen', combinationName: 'lange Räucherstäbchen', combinationSingular: 'langes Räucherstäbchen', burn: 60, unit: 'minutes', perPiece: true},
   {name: 'Opferkerzen', singular: 'Opferkerze', burn: 90, unit: 'minutes'}
 ];
+const pallet = {name: 'EDEKA-Paletten', singular: 'EDEKA-Palette', burn: 18000, unit: 'hours'};
 const longFlames = [
   {name: 'Schwedenfeuer', singular: 'Schwedenfeuer', burn: 5, unit: 'hours'},
   {name: 'Lagerfeuer', singular: 'Lagerfeuer', burn: 6, unit: 'hours'},
@@ -243,7 +248,8 @@ const longFlames = [
   {name: 'Räucherspiralen', singular: 'Räucherspirale', burn: 1, unit: 'days'},
   {name: 'Scheiterhaufen', singular: 'Scheiterhaufen', burn: 2, unit: 'days'},
   {name: 'Grablichter', singular: 'Grablicht', burn: 3, unit: 'days'},
-  {name: 'Grablichter XXL', singular: 'Grablicht XXL', burn: 7, unit: 'days'}
+  {name: 'Grablichter XXL', singular: 'Grablicht XXL', burn: 7, unit: 'days'},
+  pallet
 ];
 const examples = {
   Büro: [
@@ -264,7 +270,8 @@ const examples = {
     {quote: ['„Ich hab ', 'eine Grill-Glut', ' lang geschlafen.“'], value: 8, unit: 'hours', detail: 'Selbst der Wecker hat irgendwann aufgegeben.'},
     {quote: ['„Ich melde mich in ', 'einer Räucherspirale', ' wieder.“'], value: 1, unit: 'days', detail: 'Mein Handy hat heute Schweigegelübde.'},
     {quote: ['„Wir sind für ', 'ein Grablicht', ' bei den Schwiegereltern.“'], value: 3, unit: 'days', detail: 'Die Hälfte davon geht fürs Verabschieden drauf.'},
-    {quote: ['„Ich bin für ', 'ein Grablicht XXL', ' im Urlaub.“'], value: 7, unit: 'days', detail: 'Der Posteingang möge in Frieden ruhen.'}
+    {quote: ['„Ich bin für ', 'ein Grablicht XXL', ' im Urlaub.“'], value: 7, unit: 'days', detail: 'Der Posteingang möge in Frieden ruhen.'},
+    {quote: ['„Bei EDEKA gibt’s ', 'eine Palette Zeit', ' auf Vorrat.“'], value: 750, unit: 'days', detail: 'Fundstück der Woche. Geschätzt 50 kg Brennmasse und 18.000 Brennstunden.'}
   ]
 };
 const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
@@ -291,7 +298,8 @@ function formatResult(value) {
 // Order breaks ties at equal burn times, so Grill-Glut takes precedence over the Tafelkerze.
 const flames = [...longFlames, ...candles, ...shortFlames];
 const hoursPerHalfMatch = shortFlames[0].burn * units.seconds.hours / 2;
-const denominations = flames.flatMap(flame => {
+const halfPalletTicks = Math.round(pallet.burn * units[pallet.unit].hours / hoursPerHalfMatch / 2);
+const denominations = flames.filter(flame => flame !== pallet).flatMap(flame => {
   const whole = Math.round(flame.burn * units[flame.unit].hours / hoursPerHalfMatch);
   return [{flame, ticks: whole, halves: 0}, {flame, ticks: whole / 2, halves: 1}];
 }).sort((first, second) => second.ticks - first.ticks || first.halves - second.halves);
@@ -303,6 +311,9 @@ const choices = [];
 let periodicRun = 0;
 
 function chooseFlames(ticks) {
+  // Peel off pallets before solving the remainder so they do not enlarge the cache.
+  const halfPallets = Math.floor(ticks / halfPalletTicks);
+  ticks %= halfPalletTicks;
   for (let total = choices.length || 1; total <= ticks && periodicRun < largest.ticks; total++) {
     let bestPieces = Infinity;
     let bestHalves = Infinity;
@@ -324,7 +335,7 @@ function chooseFlames(ticks) {
       bestHalves === minimumHalves[previous] ? periodicRun + 1 : 0;
   }
 
-  const counts = new Map(orderedFlames.map(flame => [flame, 0]));
+  const counts = new Map([[pallet, halfPallets], ...orderedFlames.map(flame => [flame, 0])]);
   // Once a full block repeats, the recurrence repeats for all larger totals:
   // each step depends only on the preceding block and adding one longest unit.
   if (ticks >= choices.length) {
@@ -371,7 +382,7 @@ function showCombination(hours) {
 
 function burnLabel(flame) {
   const config = units[flame.unit];
-  return flame.burn + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
+  return decimal.format(flame.burn) + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
 }
 
 for (const [id, items] of [['burn-short', shortFlames], ['burn-candles', candles], ['burn-long', longFlames]]) {
