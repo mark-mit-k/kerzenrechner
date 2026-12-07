@@ -198,6 +198,10 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
     <h2>Versionsverlauf</h2>
     <dl class="version-history">
       <div>
+        <dt>2.2.1 Pro</dt>
+        <dd>Gerundete Einzelwerte. Winzige Mengen stehen als „&lt; 0,001“ in der Tabelle.</dd>
+      </div>
+      <div>
         <dt>2.2.0 Pro</dt>
         <dd>BIC Maxi und BIC-Karton. Eine Zündung zählt im Rechner als eine Sekunde.</dd>
       </div>
@@ -282,8 +286,6 @@ const examples = {
   ]
 };
 const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
-const tiny = new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 3, notation: 'scientific' });
-const scientific = new Intl.NumberFormat('de-DE', { maximumSignificantDigits: 4, notation: 'scientific' });
 const amount = document.getElementById('amount');
 const unit = document.getElementById('unit');
 const status = document.getElementById('status');
@@ -297,8 +299,7 @@ const longResults = document.getElementById('long-results');
 const exampleGroups = document.getElementById('examples');
 
 function formatResult(value) {
-  if (value > 0 && value < 0.0005) return tiny.format(value);
-  if (value >= 1e9) return scientific.format(value);
+  if (value > 0 && value < 0.001) return '< 0,001';
   return decimal.format(value);
 }
 
