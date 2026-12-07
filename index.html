@@ -198,6 +198,10 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
     <h2>Versionsverlauf</h2>
     <dl class="version-history">
       <div>
+        <dt>2.2.0 Pro</dt>
+        <dd>BIC Maxi und BIC-Karton. Eine Zündung zählt im Rechner als eine Sekunde.</dd>
+      </div>
+      <div>
         <dt>2.1.0 Pro</dt>
         <dd>Die EDEKA-Palette ist da. 18.000 Brennstunden. Endlich gibt’s mehr Zeit im Einzelhandel.</dd>
       </div>
@@ -219,7 +223,7 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
 <script>
 const units = {
   seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [5, 10, 15, 30, 60] },
-  minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [1, 2, 5, 10, 15, 30, 45, 60, 90] },
+  minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [1, 2, 5, 10, 15, 30, 45, 50, 60, 90, 2500] },
   hours: { label: 'Stunden', singular: 'Stunde', short: 'Std.', hours: 1, presets: [0.5, 1, 2, 4, 8, 12, 24] },
   days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30, 750] }
 };
@@ -237,6 +241,7 @@ const shortFlames = [
   {name: 'Geburtstagskerzen', singular: 'Geburtstagskerze', burn: 5, unit: 'minutes'},
   {name: 'Räucherkerzen', singular: 'Räucherkerze', burn: 15, unit: 'minutes'},
   {name: 'Räucherstäbchen', singular: 'Räucherstäbchen', burn: 30, unit: 'minutes', perPiece: true},
+  {name: 'BIC Maxi', singular: 'BIC Maxi', burn: 50, unit: 'minutes', perPiece: true},
   {name: 'Lange Räucherstäbchen', singular: 'Langes Räucherstäbchen', combinationName: 'lange Räucherstäbchen', combinationSingular: 'langes Räucherstäbchen', burn: 60, unit: 'minutes', perPiece: true},
   {name: 'Opferkerzen', singular: 'Opferkerze', burn: 90, unit: 'minutes'}
 ];
@@ -246,6 +251,7 @@ const longFlames = [
   {name: 'Lagerfeuer', singular: 'Lagerfeuer', burn: 6, unit: 'hours'},
   {name: 'Grill-Glut', singular: 'Grill-Glut', combinationName: 'Portionen Grill-Glut', burn: 8, unit: 'hours'},
   {name: 'Räucherspiralen', singular: 'Räucherspirale', burn: 1, unit: 'days'},
+  {name: 'BIC-Kartons', singular: 'BIC-Karton', burn: 2500, unit: 'minutes', burnText: '41 Std. 40 Min.'},
   {name: 'Scheiterhaufen', singular: 'Scheiterhaufen', burn: 2, unit: 'days'},
   {name: 'Grablichter', singular: 'Grablicht', burn: 3, unit: 'days'},
   {name: 'Grablichter XXL', singular: 'Grablicht XXL', burn: 7, unit: 'days'},
@@ -271,6 +277,7 @@ const examples = {
     {quote: ['„Ich melde mich in ', 'einer Räucherspirale', ' wieder.“'], value: 1, unit: 'days', detail: 'Mein Handy hat heute Schweigegelübde.'},
     {quote: ['„Wir sind für ', 'ein Grablicht', ' bei den Schwiegereltern.“'], value: 3, unit: 'days', detail: 'Die Hälfte davon geht fürs Verabschieden drauf.'},
     {quote: ['„Ich bin für ', 'ein Grablicht XXL', ' im Urlaub.“'], value: 7, unit: 'days', detail: 'Der Posteingang möge in Frieden ruhen.'},
+    {quote: ['„Mein Kollege hat ', 'einen BIC-Karton', ' gekauft.“'], value: 2500, unit: 'minutes', time: '41 Std. 40 Min.', detail: '50 BIC Maxi mit bis zu 3.000 Zündungen je Stück. Im Rechner zählt eine Sekunde pro Zündung.'},
     {quote: ['„Bei EDEKA gibt’s ', 'eine Palette Zeit', ' auf Vorrat.“'], value: 750, unit: 'days', detail: 'Fundstück der Woche. Geschätzt 50 kg Brennmasse und 18.000 Brennstunden.'}
   ]
 };
@@ -382,7 +389,7 @@ function showCombination(hours) {
 
 function burnLabel(flame) {
   const config = units[flame.unit];
-  return decimal.format(flame.burn) + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
+  return flame.burnText ?? decimal.format(flame.burn) + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
 }
 
 for (const [id, items] of [['burn-short', shortFlames], ['burn-candles', candles], ['burn-long', longFlames]]) {
@@ -478,7 +485,7 @@ for (const [category, entries] of Object.entries(examples)) {
 }
 
 function setDuration(value, key) {
-  amount.value = decimal.format(value);
+  amount.value = String(value).replace('.', ',');
   unit.value = key;
   update();
 }
