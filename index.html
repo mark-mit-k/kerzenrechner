@@ -172,7 +172,7 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
     <div class="combination">
       <p class="combination-label" id="combination-label">Die Kerzenrechnung</p>
       <output id="combination" for="amount unit" aria-labelledby="combination-label"></output>
-      <p class="combination-note" id="combination-note" hidden>Auf halbe Streichhölzer gerundet.</p>
+      <p class="combination-note" id="combination-note" hidden>Auf ganze BIC-Zündungen gerundet.</p>
     </div>
     <div class="cards" id="results"></div>
     <h3 class="short-heading">Kurze Flammen</h3>
@@ -197,6 +197,10 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
   <div>
     <h2>Versionsverlauf</h2>
     <dl class="version-history">
+      <div>
+        <dt>2.3.0 Pro</dt>
+        <dd>Eine BIC-Zündung entspricht einer Sekunde und füllt die Lücken zwischen größeren Einheiten.</dd>
+      </div>
       <div>
         <dt>2.2.1 Pro</dt>
         <dd>Gerundete Einzelwerte. Winzige Mengen stehen als „&lt; 0,001“ in der Tabelle.</dd>
@@ -226,7 +230,7 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
 </footer>
 <script>
 const units = {
-  seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [5, 10, 15, 30, 60] },
+  seconds: { label: 'Sekunden', singular: 'Sekunde', short: 'Sek.', hours: 1 / 3600, presets: [1, 5, 10, 15, 30, 60] },
   minutes: { label: 'Minuten', singular: 'Minute', short: 'Min.', hours: 1 / 60, presets: [1, 2, 5, 10, 15, 30, 45, 50, 60, 90, 2500] },
   hours: { label: 'Stunden', singular: 'Stunde', short: 'Std.', hours: 1, presets: [0.5, 1, 2, 4, 8, 12, 24] },
   days: { label: 'Tage', singular: 'Tag', hours: 24, presets: [1, 2, 3, 5, 7, 14, 30, 750] }
@@ -237,7 +241,9 @@ const candles = [
   {name: 'Stabkerzen', singular: 'Stabkerze', burn: 12, unit: 'hours'},
   {name: 'Stumpenkerzen', singular: 'Stumpenkerze', burn: 40, unit: 'hours'}
 ];
+const ignition = {name: 'BIC-Zündungen', singular: 'BIC-Zündung', burn: 1, unit: 'seconds'};
 const shortFlames = [
+  ignition,
   {name: 'Streichhölzer', singular: 'Streichholz', burn: 10, unit: 'seconds'},
   {name: 'Lange Streichhölzer', singular: 'Langes Streichholz', combinationName: 'lange Streichhölzer', combinationSingular: 'langes Streichholz', burn: 30, unit: 'seconds'},
   {name: 'Wunderkerzen', singular: 'Wunderkerze', burn: 60, unit: 'seconds'},
@@ -305,9 +311,9 @@ function formatResult(value) {
 
 // Order breaks ties at equal burn times, so Grill-Glut takes precedence over the Tafelkerze.
 const flames = [...longFlames, ...candles, ...shortFlames];
-const hoursPerHalfMatch = shortFlames[0].burn * units.seconds.hours / 2;
+const hoursPerHalfMatch = 5 * units.seconds.hours;
 const halfPalletTicks = Math.round(pallet.burn * units[pallet.unit].hours / hoursPerHalfMatch / 2);
-const denominations = flames.filter(flame => flame !== pallet).flatMap(flame => {
+const denominations = flames.filter(flame => flame !== pallet && flame !== ignition).flatMap(flame => {
   const whole = Math.round(flame.burn * units[flame.unit].hours / hoursPerHalfMatch);
   return [{flame, ticks: whole, halves: 0}, {flame, ticks: whole / 2, halves: 1}];
 }).sort((first, second) => second.ticks - first.ticks || first.halves - second.halves);
@@ -346,7 +352,7 @@ function chooseFlames(ticks) {
   const counts = new Map([[pallet, halfPallets], ...orderedFlames.map(flame => [flame, 0])]);
   // Once a full block repeats, the recurrence repeats for all larger totals:
   // each step depends only on the preceding block and adding one longest unit.
-  if (ticks >= choices.length) {
+  if (ticks > 0 && ticks >= choices.length) {
     const extra = Math.ceil((ticks - choices.length + 1) / largest.ticks);
     counts.set(largest.flame, extra * 2);
     ticks -= extra * largest.ticks;
@@ -360,25 +366,27 @@ function chooseFlames(ticks) {
 }
 
 function showCombination(hours) {
-  const rawTicks = hours / hoursPerHalfMatch;
-  const ticks = rawTicks > 0 ? Math.max(1, Math.round(rawTicks)) : 0;
-  const valid = Number.isSafeInteger(ticks) && Number.isFinite(rawTicks);
-  const rounded = valid && Math.abs(rawTicks - ticks) > Math.max(1e-10, 2 * Number.EPSILON * rawTicks);
+  const rawSeconds = hours / units.seconds.hours;
+  const seconds = rawSeconds > 0 ? Math.max(1, Math.round(rawSeconds)) : 0;
+  const valid = Number.isSafeInteger(seconds) && Number.isFinite(rawSeconds);
+  const rounded = valid && Math.abs(rawSeconds - seconds) > Math.max(1e-10, 2 * Number.EPSILON * rawSeconds);
 
   combinationNote.hidden = !rounded;
-  if (!valid || ticks === 0) {
+  if (!valid || seconds === 0) {
     combination.value = valid ? '0 Kerzen' : '–';
     return;
   }
 
   const parts = [];
-  for (const [flame, halves] of chooseFlames(ticks)) {
+  for (const [flame, halves] of chooseFlames(Math.floor(seconds / 5))) {
     if (!halves) continue;
     const whole = Math.floor(halves / 2);
     const number = (whole ? decimal.format(whole) : '') + (halves % 2 ? '½' : '');
     const name = halves <= 2 ? flame.combinationSingular ?? flame.singular : flame.combinationName ?? flame.name;
     parts.push(number + ' ' + name);
   }
+  const ignitions = seconds % 5;
+  if (ignitions) parts.push(ignitions + ' ' + (ignitions === 1 ? ignition.singular : ignition.name));
   const rendered = parts.flatMap((part, index) => {
     const term = document.createElement('span');
     term.textContent = part;
