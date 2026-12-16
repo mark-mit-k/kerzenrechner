@@ -51,6 +51,7 @@ h1{font:400 clamp(3rem,8vw,6.7rem)/.97 var(--serif);letter-spacing:-.08em;color:
 .burn-list div{display:flex;justify-content:space-between;align-items:baseline;gap:.2rem .55rem;padding:.22rem 0;border-top:1px solid var(--line)}
 .burn-list dt{font-size:.875rem;overflow-wrap:anywhere}
 .burn-list dd{margin:0;color:var(--accent);font-size:.875rem;font-weight:750;white-space:nowrap}
+#burn-long dd{white-space:normal;text-align:right}
 .calculator{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(1.5rem,4vw,3rem);padding-top:1.55rem}
 #input-title,#example-title{scroll-margin-top:1rem}
 .controls{background:var(--panel);padding:clamp(1rem,2.4vw,1.65rem);border:1px solid var(--line);border-radius:1rem}
@@ -198,6 +199,10 @@ output{display:block;color:#bfae9e;font:400 clamp(1.55rem,3.2vw,2.4rem)/1.08 var
     <h2>Versionsverlauf</h2>
     <dl class="version-history">
       <div>
+        <dt>2.4.1 Pro</dt>
+        <dd>Langbrenner nach Brenndauer sortiert. Bis 48 Stunden gibt’s Stunden und Tage, ab 3 Tagen nur Tage.</dd>
+      </div>
+      <div>
         <dt>2.4.0 Pro</dt>
         <dd>Die Outdoorkerze bringt 48 Stunden Licht ins Freie. Das Wochenende kann einpacken.</dd>
       </div>
@@ -259,7 +264,11 @@ const shortFlames = [
   {name: 'Lange Räucherstäbchen', singular: 'Langes Räucherstäbchen', combinationName: 'lange Räucherstäbchen', combinationSingular: 'langes Räucherstäbchen', burn: 60, unit: 'minutes', perPiece: true},
   {name: 'Opferkerzen', singular: 'Opferkerze', burn: 90, unit: 'minutes'}
 ];
-const pallet = {name: 'EDEKA-Paletten', singular: 'EDEKA-Palette', burn: 18000, unit: 'hours'};
+function burnHours(flame) {
+  return flame.burn * units[flame.unit].hours;
+}
+
+const pallet = {name: 'EDEKA-Paletten', singular: 'EDEKA-Palette', burn: 750, unit: 'days'};
 const longFlames = [
   {name: 'Schwedenfeuer', singular: 'Schwedenfeuer', burn: 5, unit: 'hours'},
   {name: 'Lagerfeuer', singular: 'Lagerfeuer', burn: 6, unit: 'hours'},
@@ -271,7 +280,7 @@ const longFlames = [
   {name: 'Grablichter', singular: 'Grablicht', burn: 3, unit: 'days'},
   {name: 'Grablichter XXL', singular: 'Grablicht XXL', burn: 7, unit: 'days'},
   pallet
-];
+].sort((first, second) => burnHours(first) - burnHours(second));
 const examples = {
   Büro: [
     {quote: ['„Hast du kurz ', 'eine Geburtstagskerze', ' Zeit?“'], value: 5, unit: 'minutes'},
@@ -293,10 +302,11 @@ const examples = {
     {quote: ['„Wir sind für ', 'ein Grablicht', ' bei den Schwiegereltern.“'], value: 3, unit: 'days', detail: 'Die Hälfte davon geht fürs Verabschieden drauf.'},
     {quote: ['„Ich bin für ', 'ein Grablicht XXL', ' im Urlaub.“'], value: 7, unit: 'days', detail: 'Der Posteingang möge in Frieden ruhen.'},
     {quote: ['„Mein Kollege hat ', 'einen BIC-Karton', ' gekauft.“'], value: 2500, unit: 'minutes', time: '41 Std. 40 Min.', detail: '50 BIC Maxi mit bis zu 3.000 Zündungen je Stück. Im Rechner zählt eine Sekunde pro Zündung.'},
-    {quote: ['„Bei EDEKA gibt’s ', 'eine Palette Zeit', ' auf Vorrat.“'], value: 750, unit: 'days', detail: 'Fundstück der Woche. Geschätzt 50 kg Brennmasse und 18.000 Brennstunden.'}
+    {quote: ['„Bei EDEKA gibt’s ', 'eine Palette Zeit', ' auf Vorrat.“'], value: 750, unit: 'days', detail: 'Fundstück der Woche. Geschätzt 50 kg Brennmasse und 750 Tage Brenndauer.'}
   ]
 };
 const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
+const dayDecimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 const amount = document.getElementById('amount');
 const unit = document.getElementById('unit');
 const status = document.getElementById('status');
@@ -317,9 +327,9 @@ function formatResult(value) {
 // Order breaks ties at equal burn times, so Grill-Glut takes precedence over the Tafelkerze.
 const flames = [...longFlames, ...candles, ...shortFlames];
 const hoursPerHalfMatch = 5 * units.seconds.hours;
-const halfPalletTicks = Math.round(pallet.burn * units[pallet.unit].hours / hoursPerHalfMatch / 2);
+const halfPalletTicks = Math.round(burnHours(pallet) / hoursPerHalfMatch / 2);
 const denominations = flames.filter(flame => flame !== pallet && flame !== ignition).flatMap(flame => {
-  const whole = Math.round(flame.burn * units[flame.unit].hours / hoursPerHalfMatch);
+  const whole = Math.round(burnHours(flame) / hoursPerHalfMatch);
   return [{flame, ticks: whole, halves: 0}, {flame, ticks: whole / 2, halves: 1}];
 }).sort((first, second) => second.ticks - first.ticks || first.halves - second.halves);
 const largest = denominations[0];
@@ -402,6 +412,15 @@ function showCombination(hours) {
 }
 
 function burnLabel(flame) {
+  if (longFlames.includes(flame)) {
+    const hours = burnHours(flame);
+    const days = hours / units.days.hours;
+    const dayLabel = (days === 1 ? '1 Tag' : dayDecimal.format(days) + ' Tage');
+    if (days >= 3) return dayLabel;
+    const hourLabel = flame.burnText ?? decimal.format(hours) + ' Std.';
+    const approximate = Math.abs(days * 100 - Math.round(days * 100)) > 1e-9;
+    return hourLabel + ' / ' + (approximate ? '≈ ' : '') + dayLabel;
+  }
   const config = units[flame.unit];
   return flame.burnText ?? decimal.format(flame.burn) + ' ' + (config.short ?? (flame.burn === 1 ? config.singular : config.label));
 }
@@ -520,8 +539,7 @@ function update() {
   duration.textContent = valid ? input.replace('.', ',') + ' ' + (number === 1 ? selected.singular : selected.label) : '';
   showCombination(hours);
   for (const candle of flames) {
-    const burnHours = candle.burn * units[candle.unit].hours;
-    candle.output.value = valid ? formatResult(hours / burnHours) : '–';
+    candle.output.value = valid ? formatResult(hours / burnHours(candle)) : '–';
   }
   for (const {button, key, value} of shortcuts) {
     button.setAttribute('aria-pressed', String(key === unit.value && value === number));
